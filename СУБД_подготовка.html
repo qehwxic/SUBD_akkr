@@ -1,0 +1,3464 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>СУБД — подготовка к аккредитации</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d2330;--mut:#5d6677;--card:#fff;--bd:#dfe2e8;--ac:#1f5fbf;--code:#f1f3f7;--warn:#fff4d6}
+@media(prefers-color-scheme:dark){:root{--bg:#14171d;--fg:#e6e9ef;--mut:#9aa3b2;--card:#1c2028;--bd:#2f3541;--ac:#7fb0ff;--code:#11141a;--warn:#3a321a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1 1 auto}
+.tabs button{font:inherit;padding:7px 16px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:8px;cursor:pointer;margin-left:6px}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:980px;margin:0 auto;padding:20px}
+section.tab{display:none}section.tab.on{display:block}
+h2{margin-top:2em;border-bottom:2px solid var(--ac);padding-bottom:4px}h3{margin-top:1.4em}
+pre{position:relative;background:var(--code);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace}
+code{font-family:ui-monospace,Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:4px;font-size:.92em}pre code{background:none;padding:0}
+.cp{position:absolute;top:6px;right:6px;font:12px system-ui;padding:3px 9px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+table{border-collapse:collapse;margin:10px 0;display:block;overflow-x:auto}th,td{border:1px solid var(--bd);padding:5px 10px;text-align:left}th{background:var(--code)}
+.note{background:var(--warn);border-radius:8px;padding:10px 14px;margin:12px 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.toc a{border:1px solid var(--bd);background:var(--card);padding:3px 11px;border-radius:99px;color:var(--ac);text-decoration:none;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.bar input{flex:1 1 260px;font:inherit;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
+.bar button{font:inherit;padding:8px 14px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;margin-bottom:10px}
+.card summary{cursor:pointer;padding:12px 16px;display:flex;justify-content:space-between;gap:10px}.ans-n{color:var(--mut);font-size:13px}
+.card details>div,.card details>h4,.card details>pre{margin-left:16px;margin-right:16px}.card details>pre{margin-bottom:16px}
+.task{border-left:3px solid var(--ac);padding-left:12px;color:var(--fg)}
+@media print{header,.bar,.cp{display:none}section.tab{display:block!important}details>*{display:block!important}}
+</style></head><body>
+<header><h1>СУБД · подготовка к аккредитации</h1><div class="tabs"><button class="on" data-t="theory">Теория</button><button data-t="tasks">Задания и ответы</button></div></header>
+<main>
+<section class="tab on" id="theory"><h2 style="margin-top:0">Теория</h2>
+<div class="note">Все примеры — на диалекте <b>MySQL</b> (так написаны ответы в файле). Тема заданий: создание БД и таблиц, ввод и выборка данных, изменение и удаление, связи между таблицами, представления, процедуры, индексы.</div>
+<div class="toc"><a href="#t1">1. Основы</a><a href="#t2">2. Создание БД и таблиц</a><a href="#t3">3. Ключи и связи</a><a href="#t4">4. INSERT</a><a href="#t5">5. SELECT</a><a href="#t6">6. Условия</a><a href="#t7">7. Вычисления и агрегаты</a><a href="#t8">8. JOIN</a><a href="#t9">9. UPDATE</a><a href="#t10">10. DELETE</a><a href="#t11">11. ALTER TABLE</a><a href="#t12">12. Индексы</a><a href="#t13">13. Представления</a><a href="#t14">14. Процедуры</a><a href="#t15">15. Шаблоны и ошибки</a></div>
+
+<h2 id="t1">1. Основы</h2>
+<p><b>База данных (БД)</b> — упорядоченная совокупность данных. <b>СУБД</b> — программа для создания БД и работы с ней (MySQL, PostgreSQL, MS SQL Server, Access). <b>SQL</b> — язык структурированных запросов к реляционным БД.</p>
+<p><b>Реляционная модель:</b> данные хранятся в таблицах. <b>Таблица (отношение)</b> состоит из <b>полей (столбцов, атрибутов)</b> и <b>записей (строк, кортежей)</b>. Каждое поле имеет имя и тип данных.</p>
+<table><tr><th>Группа команд</th><th>Назначение</th><th>Команды</th></tr>
+<tr><td>DDL</td><td>описание структуры</td><td>CREATE, ALTER, DROP</td></tr>
+<tr><td>DML</td><td>работа с данными</td><td>INSERT, UPDATE, DELETE, SELECT</td></tr>
+<tr><td>DCL</td><td>права доступа</td><td>GRANT, REVOKE</td></tr></table>
+<p>Каждая команда заканчивается <code>;</code>. Текстовые значения и даты пишутся в одинарных кавычках. Регистр ключевых слов не важен. Комментарий: <code>-- текст</code>.</p>
+
+<h2 id="t2">2. Создание БД и таблиц</h2>
+<pre><code>CREATE DATABASE IF NOT EXISTS MyBase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase;            -- сделать БД текущей
+
+CREATE TABLE Продажи (
+    Id_Tovara   INT AUTO_INCREMENT PRIMARY KEY,
+    Naim_Tovara VARCHAR(100) NOT NULL,
+    Ed_Izmer    VARCHAR(20)  NOT NULL,
+    Prodano     INT CHECK (Prodano > 0),
+    Cena_Tovara DECIMAL(10,2) CHECK (Cena_Tovara > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</code></pre>
+<p><b>utf8mb4</b> нужна, чтобы корректно хранить русский текст. <b>InnoDB</b> — движок, который поддерживает внешние ключи.</p>
+<h3>Типы данных</h3>
+<table><tr><th>Нужно хранить</th><th>Тип</th><th>Примеры в заданиях</th></tr>
+<tr><td>Целое</td><td><code>INT</code></td><td>количество, код, год, месяц</td></tr>
+<tr><td>Вещественное с точностью</td><td><code>DECIMAL(10,2)</code> (всего 10 цифр, 2 после запятой); также FLOAT, DOUBLE</td><td>цена, оклад, план/факт</td></tr>
+<tr><td>Текст</td><td><code>VARCHAR(n)</code> (до n символов); <code>TEXT</code> — длинный</td><td>наименование, ФИО</td></tr>
+<tr><td>Дата</td><td><code>DATE</code> (формат <code>'ГГГГ-ММ-ДД'</code>); DATETIME — дата и время</td><td>срок годности, дата поступления</td></tr></table>
+<div class="note">Дату в SQL вводят как <code>'2027-12-01'</code>, а не <code>01.12.2027</code>. Именно так преобразованы даты из условий.</div>
+<h3>Ограничения (constraints)</h3>
+<table><tr><th>Ограничение</th><th>Смысл</th></tr>
+<tr><td><code>NOT NULL</code></td><td>обязательное для заполнения (значение не может быть пустым)</td></tr>
+<tr><td><code>PRIMARY KEY</code></td><td>первичный ключ: уникально, не NULL</td></tr>
+<tr><td><code>AUTO_INCREMENT</code></td><td>автоинкремент: номер выдаётся автоматически (1, 2, 3…); при INSERT это поле не указывают</td></tr>
+<tr><td><code>CHECK (условие)</code></td><td>проверка значения, например <code>CHECK (Prodano &gt; 0)</code></td></tr>
+<tr><td><code>DEFAULT значение</code></td><td>значение по умолчанию, например <code>ProductCount INT DEFAULT 0</code></td></tr>
+<tr><td><code>UNIQUE</code></td><td>значения не повторяются</td></tr>
+<tr><td><code>FOREIGN KEY</code></td><td>внешний ключ (см. дальше)</td></tr></table>
+<p>Удалить: <code>DROP TABLE Продажи;</code>, <code>DROP DATABASE MyBase;</code>. Посмотреть: <code>SHOW DATABASES;</code>, <code>SHOW TABLES;</code>.</p>
+
+<h2 id="t3">3. Ключи и связи между таблицами</h2>
+<p><b>Первичный ключ (PK)</b> — поле (или набор полей), однозначно идентифицирующее запись. В таблице он один. <b>Внешний ключ (FK)</b> — поле дочерней таблицы, ссылающееся на первичный ключ родительской; обеспечивает <b>ссылочную целостность</b>: нельзя добавить запись с несуществующим кодом родителя и нельзя удалить родителя, у которого есть дочерние записи.</p>
+<p><b>Типы связей:</b> «1 ко многим» (самая частая: один товар — много договоров; одна сторона — справочник, многие — движение), «1 к 1», «многие ко многим» (через промежуточную таблицу).</p>
+<pre><code>-- сначала РОДИТЕЛЬСКАЯ таблица (справочник)
+CREATE TABLE Справочник_работников (
+    Табельный_номер INT PRIMARY KEY,
+    ФИО VARCHAR(100) NOT NULL
+);
+-- затем ДОЧЕРНЯЯ
+CREATE TABLE Учет_часов (
+    Номер_записи INT PRIMARY KEY,
+    Табельный_номер INT NOT NULL,
+    Дата DATE NOT NULL,
+    Отработано_часов INT NOT NULL,
+    CONSTRAINT fk_rab FOREIGN KEY (Табельный_номер)
+        REFERENCES Справочник_работников(Табельный_номер)
+);</code></pre>
+<p>В условиях заданий звёздочка <code>*</code> рядом с полем означает ключ (например, «Код книги *» в «Справочнике книг»). Поле связи в дочерней таблице (<code>Код_книги</code> в «Поступлении книг») — внешний ключ.</p>
+<div class="note"><b>Порядок:</b> создавать — сначала справочник, потом дочерняя; заполнять — так же; удалять записи — сначала из дочерней, потом из справочника.</div>
+
+<h2 id="t4">4. INSERT — добавление записей</h2>
+<pre><code>-- с перечислением полей (автоинкрементное поле пропускаем)
+INSERT INTO Продажи (Naim_Tovara, Ed_Izmer, Prodano, Cena_Tovara)
+VALUES ('Молоко','л',12,2.65), ('Сахар','кг',30,2.85);
+
+-- без перечня полей: значения для ВСЕХ полей в порядке таблицы
+INSERT INTO Авторы VALUES (1,'Чергинец','Николай','Сыновья');
+
+-- только часть полей: остальные станут NULL/DEFAULT
+INSERT INTO Авторы (Id_Avtora, Fam_Avtora, Imia_Avtora, Nazv_Proizv)
+VALUES (7,'Достоевский','Федор','Преступление и наказание');</code></pre>
+<p>Числа — без кавычек, дробная часть через <b>точку</b> (<code>2.65</code>). Текст и даты — в кавычках. Если нарушено <code>CHECK</code>, <code>NOT NULL</code> или внешний ключ, MySQL вернёт ошибку.</p>
+
+<h2 id="t5">5. SELECT — выборка</h2>
+<pre><code>SELECT поля | *  | выражения
+FROM таблица
+[WHERE условие]
+[GROUP BY поля]
+[HAVING условие_на_группы]
+[ORDER BY поле [ASC|DESC]];</code></pre>
+<pre><code>SELECT * FROM Продажи;                                  -- все поля
+SELECT Naim_Tovara, Prodano, Cena_Tovara FROM Продажи;  -- нужные поля, в нужном порядке
+SELECT Nazv_Lek AS НазваниеЛекарства FROM Spr_Lekarstv; -- псевдоним (заголовок столбца)
+SELECT DISTINCT Proizv FROM Spr_Lekarstv;               -- без повторов</code></pre>
+<p>Если в задании сказано «выведите в виде: поле1 поле2 поле3», то в <code>SELECT</code> нужно перечислить именно эти поля в этом порядке.</p>
+<h3>Сортировка</h3>
+<pre><code>ORDER BY Naim_Tovara DESC      -- по убыванию (Я→А)
+ORDER BY Month ASC             -- по возрастанию (ASC можно не писать)
+ORDER BY Srok DESC, Nazv_Lek   -- по нескольким полям</code></pre>
+
+<h2 id="t6">6. Условия WHERE</h2>
+<table><tr><th>Оператор</th><th>Смысл</th><th>Пример</th></tr>
+<tr><td><code>= &lt;&gt; &gt; &lt; &gt;= &lt;=</code></td><td>сравнение (не равно: <code>&lt;&gt;</code> или <code>!=</code>)</td><td><code>WHERE Kol_izd &gt; 300</code></td></tr>
+<tr><td><code>AND / OR / NOT</code></td><td>логические операции (AND приоритетнее OR)</td><td><code>WHERE Fam='Шемякин' AND Imia='Иван'</code></td></tr>
+<tr><td><code>BETWEEN a AND b</code></td><td>диапазон, <b>границы включаются</b></td><td><code>WHERE Prodano BETWEEN 10 AND 50</code></td></tr>
+<tr><td><code>IN (…)</code></td><td>значение из списка</td><td><code>WHERE Ed_Izmer IN ('кг','шт')</code></td></tr>
+<tr><td><code>LIKE</code></td><td>шаблон: <code>%</code> — любое число символов, <code>_</code> — ровно один</td><td><code>'К%'</code> начинается на К; <code>'%iPhone%'</code> содержит; <code>'%а'</code> заканчивается на а</td></tr>
+<tr><td><code>IS NULL / IS NOT NULL</code></td><td>проверка на пустое значение (знак <code>=</code> с NULL не работает)</td><td><code>WHERE Fakt IS NULL</code></td></tr></table>
+<p>Типичные формулировки: «в диапазоне от … до …» → <code>BETWEEN</code>; «с единицей «кг» и «шт»» → <code>IN</code>; «начинаются с буквы К», «встречается слово» → <code>LIKE</code>; «производителя Apple и Huawei» → <code>IN</code> (или <code>OR</code>).</p>
+<p>Сравнение с датой: <code>WHERE Srok &lt; CURDATE()</code> — срок истёк (<code>CURDATE()</code> — текущая дата).</p>
+
+<h2 id="t7">7. Вычисляемые поля и агрегатные функции</h2>
+<pre><code>-- вычисляемое поле (выражение + псевдоним)
+SELECT ProductName AS Название, ProductCount AS Количество, Price AS Цена,
+       ProductCount * Price AS Стоимость
+FROM Products;
+
+-- % выполнения плана
+SELECT Tovar, Plan, Fakt, ROUND(Fakt / Plan * 100, 2) AS `% Выполнения плана`
+FROM Realiz_Tovar;</code></pre>
+<p>Псевдоним с пробелами или спецсимволами берётся в обратные кавычки (<code>`…`</code>). <code>ROUND(x, n)</code> — округление до n знаков.</p>
+<table><tr><th>Функция</th><th>Результат</th></tr>
+<tr><td><code>COUNT(*)</code></td><td>количество записей</td></tr><tr><td><code>SUM(поле)</code></td><td>сумма</td></tr>
+<tr><td><code>AVG(поле)</code></td><td>среднее</td></tr><tr><td><code>MIN / MAX</code></td><td>минимум / максимум</td></tr></table>
+<h3>GROUP BY</h3>
+<p>Группирует записи с одинаковым значением поля; агрегатная функция считается по каждой группе. Все неагрегированные поля из <code>SELECT</code> должны быть в <code>GROUP BY</code>. <code>HAVING</code> фильтрует уже готовые группы (<code>WHERE</code> — до группировки).</p>
+<pre><code>SELECT Manufacturer, COUNT(*) AS Кол_товаров FROM Products GROUP BY Manufacturer;
+SELECT Табельный_номер, SUM(Отработано_часов) AS Всего_часов
+FROM Учет_часов GROUP BY Табельный_номер;
+SELECT Manufacturer, COUNT(*) FROM Products GROUP BY Manufacturer HAVING COUNT(*) &gt; 1;
+SELECT COUNT(*) FROM Справочник_работников;   -- общее число записей</code></pre>
+
+<h2 id="t8">8. Соединение таблиц (JOIN)</h2>
+<p>Нужен, когда в одном результате требуются поля из двух связанных таблиц (например, ФИО из справочника и часы из учёта). Условие соединения <code>ON</code> — равенство ключей.</p>
+<pre><code>SELECT u.Номер_записи, s.ФИО, u.Дата, u.Отработано_часов
+FROM Учет_часов u
+JOIN Справочник_работников s ON u.Табельный_номер = s.Табельный_номер;</code></pre>
+<p><code>u</code> и <code>s</code> — псевдонимы таблиц (короче писать, обязательны при самосоединении). <code>JOIN</code> = <code>INNER JOIN</code>: только записи, у которых есть пара в обеих таблицах. <code>LEFT JOIN</code>: все записи левой таблицы, даже без пары (пустые поля — NULL). Если имя поля есть в обеих таблицах, нужен префикс: <code>u.Табельный_номер</code>.</p>
+<p>JOIN можно сочетать с <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code> и вычисляемыми полями (стоимость = цена из справочника × количество из движения).</p>
+
+<h2 id="t9">9. UPDATE — изменение</h2>
+<pre><code>UPDATE Продажи SET Cena_Tovara = 9 WHERE Naim_Tovara = 'Конфеты';
+UPDATE Продажи SET Prodano = Prodano + 30 WHERE Naim_Tovara = 'Молоко';   -- увеличить на 30
+UPDATE Продажи SET Prodano = Prodano / 2  WHERE Naim_Tovara = 'Конфеты';  -- уменьшить в 2 раза
+UPDATE Realiz_Tovar SET Fakt = Fakt + 20 WHERE Organiz = 'ТД Белен';
+UPDATE Авторы SET Imia_Avtora='Николай Михайлович', Nazv_Proizv='…' WHERE Fam_Avtora='Метлицкий'; -- несколько полей</code></pre>
+<div class="note"><b>Без <code>WHERE</code> изменятся ВСЕ записи таблицы!</b> «Увеличить на N» — это <code>поле = поле + N</code>, а не <code>поле = N</code>. Изменение ключевого поля (задания про «Идентификатор автора» и «код лекарства») допустимо, если нет конфликта с существующим значением и с внешними ключами.</div>
+
+<h2 id="t10">10. DELETE — удаление</h2>
+<pre><code>DELETE FROM Продажи WHERE Naim_Tovara = 'Сахар';
+DELETE FROM Продажи WHERE Prodano &lt; 10;
+DELETE FROM Авторы WHERE Fam_Avtora LIKE 'К%';
+DELETE FROM Spr_Lekarstv WHERE Srok &lt; CURDATE();              -- истёк срок годности
+DELETE FROM Поступление_Книг WHERE Количество_экземпляров BETWEEN 25 AND 55;  -- диапазон
+DELETE FROM Договора WHERE Количество &lt; 150;                   -- меньше заданного</code></pre>
+<p><b>Без <code>WHERE</code> удаляются все записи</b> (структура остаётся). <code>TRUNCATE TABLE t</code> — быстрая очистка, <code>DROP TABLE t</code> — удаление самой таблицы.</p>
+<p><b>Удаление при связях:</b> если на запись справочника ссылаются дочерние записи, DELETE даст ошибку внешнего ключа. Решение: сначала удалить дочерние записи (в задании про диапазон цены лекарств — через подзапрос), затем записи справочника:</p>
+<pre><code>DELETE FROM Поступление_лекарств
+WHERE Код_лекарства IN (SELECT Код_лекарства FROM Справочник_лекарств
+                        WHERE Цена_лекарства BETWEEN 50 AND 100);
+DELETE FROM Справочник_лекарств WHERE Цена_лекарства BETWEEN 50 AND 100;</code></pre>
+<p><b>Подзапрос</b> — SELECT внутри другого запроса (в скобках).</p>
+
+<h2 id="t11">11. ALTER TABLE — изменение структуры</h2>
+<pre><code>ALTER TABLE Продажи ADD COLUMN Postavchik VARCHAR(100);               -- добавить поле
+ALTER TABLE Справочник_лекарств ADD COLUMN Показания VARCHAR(200) NOT NULL DEFAULT '';
+ALTER TABLE Spr_Lekarstv ADD COLUMN Количество INT;
+ALTER TABLE Продажи MODIFY COLUMN Ed_Izmer VARCHAR(30) NOT NULL;      -- изменить тип поля
+ALTER TABLE Продажи DROP COLUMN Postavchik;                           -- удалить поле
+
+DESCRIBE Справочник_работников;        -- структура таблицы (то же: SHOW COLUMNS FROM ...)</code></pre>
+<p>Для обязательного поля (<code>NOT NULL</code>) в непустой таблице нужен <code>DEFAULT</code>, иначе у существующих записей будет недопустимое пустое значение. Структуру таблицы выводят командой <code>DESCRIBE</code> (она показывает поле, тип, NULL, ключ, значение по умолчанию).</p>
+
+<h2 id="t12">12. Индексы</h2>
+<p><b>Индекс</b> — служебная структура, ускоряющая поиск и сортировку по полю (но замедляющая вставку и занимающая место). Для PRIMARY KEY и UNIQUE индекс создаётся автоматически. <b>Уникальный индекс</b> дополнительно запрещает повторяющиеся значения.</p>
+<pre><code>CREATE UNIQUE INDEX idx_Nazv_Lek ON Справочник_лекарств(Название_лекарства);
+CREATE INDEX idx_data ON Поступление_лекарств(Дата_поступления);   -- обычный
+SHOW INDEX FROM Справочник_лекарств;     -- какие индексы установлены
+DROP INDEX idx_Nazv_Lek ON Справочник_лекарств;</code></pre>
+
+<h2 id="t13">13. Представления (VIEW)</h2>
+<p><b>Представление</b> — сохранённый в БД запрос SELECT, который используется как виртуальная таблица. Своих данных не хранит: при каждом обращении выполняется заново. Применяется для упрощения сложных запросов (JOIN, вычисляемые поля) и ограничения доступа к данным.</p>
+<pre><code>CREATE OR REPLACE VIEW v_Dogovora AS
+SELECT d.Дата, t.Название_товара, t.Цена_товара, d.Количество,
+       t.Цена_товара * d.Количество AS `Стоимость товара`
+FROM Договора d JOIN Справочник_товаров t ON d.Код_товара = t.Код_товара;
+
+SELECT * FROM v_Dogovora;      -- «вызов» представления
+DROP VIEW v_Dogovora;</code></pre>
+
+<h2 id="t14">14. Хранимые процедуры</h2>
+<p><b>Хранимая процедура</b> — именованный набор SQL-команд, хранящийся на сервере; принимает параметры, вызывается командой <code>CALL</code>. Параметры: <code>IN</code> (входной), <code>OUT</code> (выходной), <code>INOUT</code>.</p>
+<pre><code>DELIMITER //                       -- временно меняем разделитель команд
+CREATE PROCEDURE GetBooksByPublisher(IN p_Издательство VARCHAR(100))
+BEGIN
+    SELECT * FROM Справочник_Книг WHERE Издательство = p_Издательство;
+END //
+DELIMITER ;                        -- возвращаем обычный разделитель
+
+CALL GetBooksByPublisher('Эксмо');   -- вызов процедуры
+DROP PROCEDURE GetBooksByPublisher;</code></pre>
+<p><code>DELIMITER</code> нужен, потому что внутри тела процедуры есть <code>;</code>, и клиент иначе решит, что команда закончилась. Тип параметра должен совпадать с типом поля. Имя параметра не должно совпадать с именем поля (отсюда префикс <code>p_</code>). Внутри процедуры может быть не только SELECT, но и DELETE/UPDATE (задание про удаление лекарств по стране). В отличие от представления, процедура принимает параметры.</p>
+<p><b>Запрос с параметром без процедуры</b> (задания «поиск по цене больше заданной») — обычный SELECT/DELETE, где вместо параметра подставлено конкретное значение: <code>WHERE Цена_товара &gt; 40</code>.</p>
+
+<h2 id="t15">15. Шаблоны заданий и частые ошибки</h2>
+<h3>Что обычно просят и как это выглядит в SQL</h3>
+<table><tr><th>Формулировка</th><th>Конструкция</th></tr>
+<tr><td>создайте БД и таблицу</td><td><code>CREATE DATABASE</code> + <code>USE</code> + <code>CREATE TABLE</code></td></tr>
+<tr><td>заполните таблицу</td><td><code>INSERT INTO … VALUES</code></td></tr>
+<tr><td>выведите информацию о товарах …</td><td><code>SELECT … WHERE</code></td></tr>
+<tr><td>упорядочите по … по убыванию</td><td><code>ORDER BY … DESC</code></td></tr>
+<tr><td>измените / увеличьте / уменьшите</td><td><code>UPDATE … SET … WHERE</code></td></tr>
+<tr><td>удалите информацию</td><td><code>DELETE FROM … WHERE</code></td></tr>
+<tr><td>добавьте столбец / новое поле</td><td><code>ALTER TABLE … ADD COLUMN</code></td></tr>
+<tr><td>выведите структуру таблицы</td><td><code>DESCRIBE</code></td></tr>
+<tr><td>подсчитайте количество / общее</td><td><code>COUNT</code>, <code>SUM</code> + <code>GROUP BY</code></td></tr>
+<tr><td>рассчитайте стоимость / % выполнения</td><td>вычисляемое поле с <code>AS</code></td></tr>
+<tr><td>с полем «ФИО» из другой таблицы</td><td><code>JOIN … ON</code></td></tr>
+<tr><td>создайте представление</td><td><code>CREATE VIEW … AS SELECT</code></td></tr>
+<tr><td>хранимая процедура с параметром</td><td><code>DELIMITER</code> + <code>CREATE PROCEDURE</code> + <code>CALL</code></td></tr>
+<tr><td>уникальный индекс / какие индексы</td><td><code>CREATE UNIQUE INDEX</code> / <code>SHOW INDEX</code></td></tr>
+<tr><td>выведите информацию после изменений</td><td><code>SELECT * FROM таблица;</code></td></tr></table>
+<h3>Типичные ошибки</h3>
+<ul>
+<li><b>Забыли <code>WHERE</code></b> в UPDATE/DELETE — затронуты все записи.</li>
+<li><b>Дробные числа через запятую</b> (<code>2,65</code>) — в SQL нужна точка.</li>
+<li><b>Нет кавычек</b> у текста и дат; кавычки у чисел.</li>
+<li><b>Дата в формате ДД.ММ.ГГГГ</b> — нужен <code>ГГГГ-ММ-ДД</code>.</li>
+<li><b>Неверный порядок создания/удаления таблиц</b> при внешнем ключе.</li>
+<li><b>Тип внешнего ключа не совпадает</b> с типом первичного ключа родителя.</li>
+<li><b>Указали автоинкрементное поле</b> в INSERT вручную (можно, но обычно не нужно).</li>
+<li><b>Не поставили <code>USE</code></b> — таблица создаётся не в той БД (или ошибка «No database selected»).</li>
+<li><b>Не вернули <code>DELIMITER ;</code></b> после процедуры.</li>
+<li><b>Путают <code>=</code> и <code>LIKE</code></b>: для шаблона с <code>%</code> нужен только <code>LIKE</code>.</li>
+<li><b>Путают WHERE и HAVING</b>: условие по агрегату — только в <code>HAVING</code>.</li>
+<li><b>В <code>SELECT</code> с <code>GROUP BY</code></b> не сгруппированное и не агрегированное поле.</li>
+</ul>
+<h3>Контрольные вопросы для самопроверки</h3>
+<ul>
+<li>Чем СУБД отличается от БД? Что такое запись и поле?</li>
+<li>Что такое первичный и внешний ключ? Зачем нужна ссылочная целостность?</li>
+<li>Чем DDL отличается от DML? К какой группе относятся ALTER, UPDATE, CREATE VIEW?</li>
+<li>Чем отличается <code>WHERE</code> от <code>HAVING</code>? <code>DELETE</code> от <code>DROP</code>?</li>
+<li>Что делает <code>BETWEEN</code>, включает ли он границы? Что означают <code>%</code> и <code>_</code> в LIKE?</li>
+<li>Чем представление отличается от таблицы и от хранимой процедуры?</li>
+<li>Зачем нужен индекс и какой у него недостаток?</li>
+<li>Для чего в скрипте процедуры команда <code>DELIMITER</code>?</li>
+</ul>
+</section>
+<section class="tab" id="tasks">
+<h2 style="margin-top:0">Задания и ответы (31)</h2>
+<p style="color:var(--mut)">Нажмите на задание, чтобы раскрыть условие и решение. Попробуйте сначала написать запрос сами. В файле заданий нумерация идёт не подряд (нет №22 и №26, дважды №30), поэтому ответы сопоставлены по порядку следования: 30-а — лекарства, 30-б — договоры.</p>
+<div class="bar"><input id="q" placeholder="Поиск: LIKE, процедура, Но-шпа, JOIN…"><button id="ex">Раскрыть все</button><button id="co">Свернуть все</button></div>
+<article class="card" data-s="**с помощью ****sql****-запросов ****необходимо ****выполнить следующие ****действия****:**  - создайте базу данных, в ней таблицу «продажи», определив ее поля как указано в таблице:  | имя поля | описание | значение поля | | --- | --- | --- | | id_tovara | код товара | целое, обязательное для заполнения, первичный ключ, автоинкремент | | naim_tovara | наименование товара | текстовое, обязательное для заполнения | | ed_izmer | единица измерения | текстовое, обязательное для заполнения | | prodano | количество проданного товара | целое, &gt;0 | | cena_tovara | цена товара | вещественное, &gt;0 |  - заполните таблицу «продажи» информацией в соответствии с контрольным примером:  | наименование товара | единица измерения | количество проданного товара | цена товара (руб.) | | --- | --- | --- | --- | | крупа рисовая | кг | 15 | 2.52 | | молоко | л | 12 | 2.65 | | конфеты | кг | 55 | 12.25 | | кондитерское изделие | шт | 40 | 2.65 | | сахар | кг | 30 | 2.85 |  - выведите всю информацию о товарах, количество которых в диапазоне от 10 до 50 в виде:  naim_tovara     prodano	cena_tovara  - измените цену товара для товара «конфеты» на цифру 9.  - удалите информацию о товаре «сахар».  - выведите информацию из таблицы после внесенных изменений. create database if not exists db1 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db1;
+create table продажи (
+    id_tovara int auto_increment primary key,
+    naim_tovara varchar(100) not null,
+    ed_izmer varchar(20) not null,
+    prodano int check (prodano &gt; 0),
+    cena_tovara decimal(10,2) check (cena_tovara &gt; 0)
+) engine=innodb default charset=utf8mb4;
+insert into продажи (naim_tovara, ed_izmer, prodano, cena_tovara) values
+(&#x27;крупа рисовая&#x27;,&#x27;кг&#x27;,15,2.52),(&#x27;молоко&#x27;,&#x27;л&#x27;,12,2.65),(&#x27;конфеты&#x27;,&#x27;кг&#x27;,55,12.25),
+(&#x27;кондитерское изделие&#x27;,&#x27;шт&#x27;,40,2.65),(&#x27;сахар&#x27;,&#x27;кг&#x27;,30,2.85);
+select naim_tovara, prodano, cena_tovara from продажи where prodano between 10 and 50;
+update продажи set cena_tovara = 9 where naim_tovara = &#x27;конфеты&#x27;;
+delete from продажи where naim_tovara = &#x27;сахар&#x27;;
+select * from продажи;"><details><summary><b>Задание 1</b><span class="ans-n">ответ №1</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов необходимо выполнить следующие
+действия:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу «Продажи», определив ее поля как
+указано в таблице:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Имя поля</th>
+<th>Описание</th>
+<th>Значение поля</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Id_Tovara</td>
+<td>Код товара</td>
+<td>Целое, обязательное для заполнения, первичный ключ,
+автоинкремент</td>
+</tr>
+<tr class="even">
+<td>Naim_Tovara</td>
+<td>Наименование товара</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="odd">
+<td>Ed_Izmer</td>
+<td>Единица измерения</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="even">
+<td>Prodano</td>
+<td>Количество проданного товара</td>
+<td>Целое, &gt;0</td>
+</tr>
+<tr class="odd">
+<td>Cena_Tovara</td>
+<td>Цена товара</td>
+<td>Вещественное, &gt;0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Заполните таблицу «Продажи» информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Наименование товара</th>
+<th>Единица измерения</th>
+<th>Количество проданного товара</th>
+<th>Цена товара (руб.)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Крупа рисовая</td>
+<td>кг</td>
+<td>15</td>
+<td>2.52</td>
+</tr>
+<tr class="even">
+<td>Молоко</td>
+<td>л</td>
+<td>12</td>
+<td>2.65</td>
+</tr>
+<tr class="odd">
+<td>Конфеты</td>
+<td>кг</td>
+<td>55</td>
+<td>12.25</td>
+</tr>
+<tr class="even">
+<td>Кондитерское изделие</td>
+<td>шт</td>
+<td>40</td>
+<td>2.65</td>
+</tr>
+<tr class="odd">
+<td>Сахар</td>
+<td>кг</td>
+<td>30</td>
+<td>2.85</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите всю информацию о товарах, количество которых в диапазоне от
+10 до 50 в виде:</li>
+</ul>
+<p>Naim_Tovara Prodano Cena_Tovara</p>
+<ul>
+<li><p>Измените цену товара для товара «Конфеты» на цифру 9.</p></li>
+<li><p>Удалите информацию о товаре «Сахар».</p></li>
+<li><p>Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB1 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB1;
+CREATE TABLE Продажи (
+    Id_Tovara INT AUTO_INCREMENT PRIMARY KEY,
+    Naim_Tovara VARCHAR(100) NOT NULL,
+    Ed_Izmer VARCHAR(20) NOT NULL,
+    Prodano INT CHECK (Prodano &gt; 0),
+    Cena_Tovara DECIMAL(10,2) CHECK (Cena_Tovara &gt; 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Продажи (Naim_Tovara, Ed_Izmer, Prodano, Cena_Tovara) VALUES
+(&#x27;Крупа рисовая&#x27;,&#x27;кг&#x27;,15,2.52),(&#x27;Молоко&#x27;,&#x27;л&#x27;,12,2.65),(&#x27;Конфеты&#x27;,&#x27;кг&#x27;,55,12.25),
+(&#x27;Кондитерское изделие&#x27;,&#x27;шт&#x27;,40,2.65),(&#x27;Сахар&#x27;,&#x27;кг&#x27;,30,2.85);
+SELECT Naim_Tovara, Prodano, Cena_Tovara FROM Продажи WHERE Prodano BETWEEN 10 AND 50;
+UPDATE Продажи SET Cena_Tovara = 9 WHERE Naim_Tovara = &#x27;Конфеты&#x27;;
+DELETE FROM Продажи WHERE Naim_Tovara = &#x27;Сахар&#x27;;
+SELECT * FROM Продажи;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запросов ****необходимо ****выполнить следующие ****действия****:**  - создайте базу данных, в ней таблицу «продажи», определив ее поля как указано в таблице:  | имя поля | описание | значение поля | | --- | --- | --- | | id_tovara | код товара | целое, обязательное для заполнения, первичный ключ, автоинкремент | | naim_tovara | наименование товара | текстовое, обязательное для заполнения | | ed_izmer | единица измерения | текстовое, обязательное для заполнения | | prodano | количество проданного товара | целое, &gt;0 | | cena_tovara | цена товара | вещественное, &gt;0 |  - заполните таблицу «продажи» информацией в соответствии с контрольным примером:  | наименование товара | единица измерения | количество проданного товара | цена товара (руб.) | | --- | --- | --- | --- | | крупа гречневая | кг | 15 | 2.87 | | молоко | л | 2 | 2.65 | | конфеты | кг | 20 | 12.25 | | кондитерское изделие | шт | 40 | 2.65 | | сахар | кг | 30 | 2.85 |  - выведите всю информацию о товарах с единицей измерения «кг» и «шт». результат представьте в виде:  naim_tovara  ed_izmer  prodano	cena_tovara  - измените единицу измерения для товара «кондитерское изделие» на «кг».  - добавить новый столбец в таблицу  | postavchik | поставщик | текстовое | | --- | --- | --- |  - выведите информацию из таблицы после внесенных изменений. create database if not exists db2 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db2;
+create table продажи (
+    id_tovara int auto_increment primary key,
+    naim_tovara varchar(100) not null,
+    ed_izmer varchar(20) not null,
+    prodano int check (prodano &gt; 0),
+    cena_tovara decimal(10,2) check (cena_tovara &gt; 0)
+) engine=innodb default charset=utf8mb4;
+insert into продажи (naim_tovara, ed_izmer, prodano, cena_tovara) values
+(&#x27;крупа гречневая&#x27;,&#x27;кг&#x27;,15,2.87),(&#x27;молоко&#x27;,&#x27;л&#x27;,2,2.65),(&#x27;конфеты&#x27;,&#x27;кг&#x27;,20,12.25),
+(&#x27;кондитерское изделие&#x27;,&#x27;шт&#x27;,40,2.65),(&#x27;сахар&#x27;,&#x27;кг&#x27;,30,2.85);
+select naim_tovara, ed_izmer, prodano, cena_tovara from продажи where ed_izmer in (&#x27;кг&#x27;,&#x27;шт&#x27;);
+update продажи set ed_izmer = &#x27;кг&#x27; where naim_tovara = &#x27;кондитерское изделие&#x27;;
+alter table продажи add column postavchik varchar(100);
+select * from продажи;"><details><summary><b>Задание 2</b><span class="ans-n">ответ №2</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов необходимо выполнить следующие
+действия:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу «Продажи», определив ее поля как
+указано в таблице:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Имя поля</th>
+<th>Описание</th>
+<th>Значение поля</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Id_Tovara</td>
+<td>Код товара</td>
+<td>Целое, обязательное для заполнения, первичный ключ,
+автоинкремент</td>
+</tr>
+<tr class="even">
+<td>Naim_Tovara</td>
+<td>Наименование товара</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="odd">
+<td>Ed_Izmer</td>
+<td>Единица измерения</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="even">
+<td>Prodano</td>
+<td>Количество проданного товара</td>
+<td>Целое, &gt;0</td>
+</tr>
+<tr class="odd">
+<td>Cena_Tovara</td>
+<td>Цена товара</td>
+<td>Вещественное, &gt;0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Заполните таблицу «Продажи» информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Наименование товара</th>
+<th>Единица измерения</th>
+<th>Количество проданного товара</th>
+<th>Цена товара (руб.)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Крупа гречневая</td>
+<td>кг</td>
+<td>15</td>
+<td>2.87</td>
+</tr>
+<tr class="even">
+<td>Молоко</td>
+<td>л</td>
+<td>2</td>
+<td>2.65</td>
+</tr>
+<tr class="odd">
+<td>Конфеты</td>
+<td>кг</td>
+<td>20</td>
+<td>12.25</td>
+</tr>
+<tr class="even">
+<td>Кондитерское изделие</td>
+<td>шт</td>
+<td>40</td>
+<td>2.65</td>
+</tr>
+<tr class="odd">
+<td>Сахар</td>
+<td>кг</td>
+<td>30</td>
+<td>2.85</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите всю информацию о товарах с единицей измерения «кг» и «шт».
+Результат представьте в виде:</li>
+</ul>
+<p>Naim_Tovara Ed_Izmer Prodano Cena_Tovara</p>
+<ul>
+<li><p>Измените единицу измерения для товара «Кондитерское изделие» на
+«кг».</p></li>
+<li><p>Добавить новый столбец в таблицу</p></li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Postavchik</th>
+<th>Поставщик</th>
+<th>Текстовое</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<ul>
+<li>Выведите информацию из таблицы после внесенных изменений.</li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB2;
+CREATE TABLE Продажи (
+    Id_Tovara INT AUTO_INCREMENT PRIMARY KEY,
+    Naim_Tovara VARCHAR(100) NOT NULL,
+    Ed_Izmer VARCHAR(20) NOT NULL,
+    Prodano INT CHECK (Prodano &gt; 0),
+    Cena_Tovara DECIMAL(10,2) CHECK (Cena_Tovara &gt; 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Продажи (Naim_Tovara, Ed_Izmer, Prodano, Cena_Tovara) VALUES
+(&#x27;Крупа гречневая&#x27;,&#x27;кг&#x27;,15,2.87),(&#x27;Молоко&#x27;,&#x27;л&#x27;,2,2.65),(&#x27;Конфеты&#x27;,&#x27;кг&#x27;,20,12.25),
+(&#x27;Кондитерское изделие&#x27;,&#x27;шт&#x27;,40,2.65),(&#x27;Сахар&#x27;,&#x27;кг&#x27;,30,2.85);
+SELECT Naim_Tovara, Ed_Izmer, Prodano, Cena_Tovara FROM Продажи WHERE Ed_Izmer IN (&#x27;кг&#x27;,&#x27;шт&#x27;);
+UPDATE Продажи SET Ed_Izmer = &#x27;кг&#x27; WHERE Naim_Tovara = &#x27;Кондитерское изделие&#x27;;
+ALTER TABLE Продажи ADD COLUMN Postavchik VARCHAR(100);
+SELECT * FROM Продажи;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql ****необходимо ****создать бд ****mybase****, поместить в нее таблицы**. названия полей, их типы определите самостоятельно исходя из хранимой информации. поле «табельный номер» в таблице «справочник работников» определите, как ключевое. поле «номер записи» в таблице «учет часов» определите, как ключевое. таблицы свяжите по полю «табельный номер».  - с помощью sql заполните таблицы записями в соответствии с контрольным примером.   таблица «справочник работников»  | фио | табельный номер | | --- | --- | | иванов и.и. | 277 | | петров п.р. | 278 |  таблица «учет часов»  | номер записи | табельный номер | дата | отработано часов | | --- | --- | --- | --- | | 1 | 277 | 01.02.2025 | 8 | | 2 | 278 | 01.02.2025 | 7 | | 3 | 277 | 02.02.2025 | 8 |  - создайте запрос для вывода информации по таблице «учет часов» с полем «фио» из таблицы «справочник работников».   - создайте запрос для вывода информации по таблице «учет часов» с отработанным временем 8 часов. create database if not exists mybase3 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase3;
+create table справочник_работников (
+    табельный_номер int primary key,
+    фио varchar(100) not null
+) engine=innodb default charset=utf8mb4;
+create table учет_часов (
+    номер_записи int primary key,
+    табельный_номер int not null,
+    дата date not null,
+    отработано_часов int not null,
+    constraint fk_rab3 foreign key (табельный_номер) references справочник_работников(табельный_номер)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_работников values (277,&#x27;иванов и.и.&#x27;),(278,&#x27;петров п.р.&#x27;);
+insert into учет_часов values (1,277,&#x27;2025-02-01&#x27;,8),(2,278,&#x27;2025-02-01&#x27;,7),(3,277,&#x27;2025-02-02&#x27;,8);
+select u.номер_записи, u.табельный_номер, s.фио, u.дата, u.отработано_часов
+from учет_часов u join справочник_работников s on u.табельный_номер = s.табельный_номер;
+select * from учет_часов where отработано_часов = 8;"><details><summary><b>Задание 3</b><span class="ans-n">ответ №3</span></summary>
+<div class="task"><p><strong>С помощью SQL необходимо создать БД MyBase, поместить в нее
+таблицы</strong>. Названия полей, их типы определите самостоятельно
+исходя из хранимой информации. Поле «Табельный номер» в таблице
+«Справочник работников» определите, как ключевое. Поле «Номер записи» в
+таблице «Учет часов» определите, как ключевое. Таблицы свяжите по полю
+«Табельный номер».</p>
+<ul>
+<li>С помощью SQL заполните таблицы записями в соответствии с
+контрольным примером.</li>
+</ul>
+<p>Таблица «Справочник работников»</p>
+<table>
+<thead>
+<tr class="header">
+<th>ФИО</th>
+<th>Табельный номер</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Иванов И.И.</td>
+<td>277</td>
+</tr>
+<tr class="even">
+<td>Петров П.Р.</td>
+<td>278</td>
+</tr>
+</tbody>
+</table>
+<p>Таблица «Учет часов»</p>
+<table>
+<thead>
+<tr class="header">
+<th>Номер записи</th>
+<th>Табельный номер</th>
+<th>Дата</th>
+<th>Отработано часов</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>277</td>
+<td>01.02.2025</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>278</td>
+<td>01.02.2025</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>277</td>
+<td>02.02.2025</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>Создайте запрос для вывода информации по таблице «Учет часов» с
+полем «ФИО» из таблицы «Справочник работников».</p></li>
+<li><p>Создайте запрос для вывода информации по таблице «Учет часов» с
+отработанным временем 8 часов.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase3 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase3;
+CREATE TABLE Справочник_работников (
+    Табельный_номер INT PRIMARY KEY,
+    ФИО VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Учет_часов (
+    Номер_записи INT PRIMARY KEY,
+    Табельный_номер INT NOT NULL,
+    Дата DATE NOT NULL,
+    Отработано_часов INT NOT NULL,
+    CONSTRAINT fk_rab3 FOREIGN KEY (Табельный_номер) REFERENCES Справочник_работников(Табельный_номер)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_работников VALUES (277,&#x27;Иванов И.И.&#x27;),(278,&#x27;Петров П.Р.&#x27;);
+INSERT INTO Учет_часов VALUES (1,277,&#x27;2025-02-01&#x27;,8),(2,278,&#x27;2025-02-01&#x27;,7),(3,277,&#x27;2025-02-02&#x27;,8);
+SELECT u.Номер_записи, u.Табельный_номер, s.ФИО, u.Дата, u.Отработано_часов
+FROM Учет_часов u JOIN Справочник_работников s ON u.Табельный_номер = s.Табельный_номер;
+SELECT * FROM Учет_часов WHERE Отработано_часов = 8;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запросов ****необходимо ****выполнить следующие задания**:  - создайте базу данных, в ней таблицу «продажи», определив ее поля как указано в таблице:  | имя поля | описание | значение поля | | --- | --- | --- | | id_tovara | код товара | целое, обязательное для заполнения, первичный ключ, автоинкремент | | naim_tovara | наименование товара | текстовое, обязательное для заполнения | | ed_izmer | единица измерения | текстовое, обязательное для заполнения | | prodano | количество проданного товара | целое, &gt;0 | | cena_tovara | цена товара | вещественное, &gt;0 |  - заполните таблицу «продажи» информацией в соответствии с контрольным примером:  | наименование товара | единица измерения | количество проданного товара | цена товара (руб.) | | --- | --- | --- | --- | | крупа рисовая | кг | 10 | 1.52 | | молоко | л | 2 | 2.55 | | конфеты | кг | 20 | 8.3 | | кондитерское изделие | шт | 40 | 2 | | сахар | кг | 30 | 2.65 |  - выведите всю информацию о товаре с наименованием «конфеты». результат представьте в виде:  naim_tovara  ed_izmer  prodano	cena_tovara  - увеличьте количество товара на 30 для наименования «молоко»  - выведите информацию из таблицы после внесенных изменений. create database if not exists db4 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db4;
+create table продажи (
+    id_tovara int auto_increment primary key,
+    naim_tovara varchar(100) not null,
+    ed_izmer varchar(20) not null,
+    prodano int check (prodano &gt; 0),
+    cena_tovara decimal(10,2) check (cena_tovara &gt; 0)
+) engine=innodb default charset=utf8mb4;
+insert into продажи (naim_tovara, ed_izmer, prodano, cena_tovara) values
+(&#x27;крупа рисовая&#x27;,&#x27;кг&#x27;,10,1.52),(&#x27;молоко&#x27;,&#x27;л&#x27;,2,2.55),(&#x27;конфеты&#x27;,&#x27;кг&#x27;,20,8.3),
+(&#x27;кондитерское изделие&#x27;,&#x27;шт&#x27;,40,2),(&#x27;сахар&#x27;,&#x27;кг&#x27;,30,2.65);
+select naim_tovara, ed_izmer, prodano, cena_tovara from продажи where naim_tovara = &#x27;конфеты&#x27;;
+update продажи set prodano = prodano + 30 where naim_tovara = &#x27;молоко&#x27;;
+select * from продажи;"><details><summary><b>Задание 4</b><span class="ans-n">ответ №4</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов необходимо выполнить следующие
+задания</strong>:</p>
+<ul>
+<li>Создайте базу данных, в ней таблицу «Продажи», определив ее поля как
+указано в таблице:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Имя поля</th>
+<th>Описание</th>
+<th>Значение поля</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Id_Tovara</td>
+<td>Код товара</td>
+<td>Целое, обязательное для заполнения, первичный ключ,
+автоинкремент</td>
+</tr>
+<tr class="even">
+<td>Naim_Tovara</td>
+<td>Наименование товара</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="odd">
+<td>Ed_Izmer</td>
+<td>Единица измерения</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="even">
+<td>Prodano</td>
+<td>Количество проданного товара</td>
+<td>Целое, &gt;0</td>
+</tr>
+<tr class="odd">
+<td>Cena_Tovara</td>
+<td>Цена товара</td>
+<td>Вещественное, &gt;0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Заполните таблицу «Продажи» информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Наименование товара</th>
+<th>Единица измерения</th>
+<th>Количество проданного товара</th>
+<th>Цена товара (руб.)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Крупа рисовая</td>
+<td>кг</td>
+<td>10</td>
+<td>1.52</td>
+</tr>
+<tr class="even">
+<td>Молоко</td>
+<td>л</td>
+<td>2</td>
+<td>2.55</td>
+</tr>
+<tr class="odd">
+<td>Конфеты</td>
+<td>кг</td>
+<td>20</td>
+<td>8.3</td>
+</tr>
+<tr class="even">
+<td>Кондитерское изделие</td>
+<td>шт</td>
+<td>40</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>Сахар</td>
+<td>кг</td>
+<td>30</td>
+<td>2.65</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите всю информацию о товаре с наименованием «Конфеты».
+Результат представьте в виде:</li>
+</ul>
+<p>Naim_Tovara Ed_Izmer Prodano Cena_Tovara</p>
+<ul>
+<li><p>Увеличьте количество товара на 30 для наименования
+«Молоко»</p></li>
+<li><p>Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB4 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB4;
+CREATE TABLE Продажи (
+    Id_Tovara INT AUTO_INCREMENT PRIMARY KEY,
+    Naim_Tovara VARCHAR(100) NOT NULL,
+    Ed_Izmer VARCHAR(20) NOT NULL,
+    Prodano INT CHECK (Prodano &gt; 0),
+    Cena_Tovara DECIMAL(10,2) CHECK (Cena_Tovara &gt; 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Продажи (Naim_Tovara, Ed_Izmer, Prodano, Cena_Tovara) VALUES
+(&#x27;Крупа рисовая&#x27;,&#x27;кг&#x27;,10,1.52),(&#x27;Молоко&#x27;,&#x27;л&#x27;,2,2.55),(&#x27;Конфеты&#x27;,&#x27;кг&#x27;,20,8.3),
+(&#x27;Кондитерское изделие&#x27;,&#x27;шт&#x27;,40,2),(&#x27;Сахар&#x27;,&#x27;кг&#x27;,30,2.65);
+SELECT Naim_Tovara, Ed_Izmer, Prodano, Cena_Tovara FROM Продажи WHERE Naim_Tovara = &#x27;Конфеты&#x27;;
+UPDATE Продажи SET Prodano = Prodano + 30 WHERE Naim_Tovara = &#x27;Молоко&#x27;;
+SELECT * FROM Продажи;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запросов ****необходимо ****выполнить следующие задания:**  - создайте базу данных, в ней таблицу «продажи», определив ее поля как указано в таблице:  | имя поля | описание | значение поля | | --- | --- | --- | | id_tovara | код товара | целое, обязательное для заполнения, первичный ключ, автоинкремент | | naim_tovara | наименование товара | текстовое, обязательное для заполнения | | ed_izmer | единица измерения | текстовое, обязательное для заполнения | | prodano | количество проданного товара | целое, &gt;0 | | cena_tovara | цена товара | вещественное, &gt;0 |  - заполните таблицу «продажи» информацией в соответствии с контрольным примером:  | наименование товара | единица измерения | количество проданного товара | цена товара (руб.) | | --- | --- | --- | --- | | крупа рисовая | кг | 10 | 1.52 | | молоко | л | 2 | 2.85 | | конфеты | кг | 20 | 8.4 | | кондитерское изделие | шт | 40 | 2 | | сахар | кг | 30 | 2.65 |  - выведите всю информацию о товарах, упорядочив результаты выборки по полю «наименование товара» по убыванию. результат представьте в виде:  naim_tovara     prodano	cena_tovara  - уменьшите количество товара в 2 раза для наименования «конфеты»  - удалите информацию о товаре с количеством &lt;10.  - выведите информацию из таблицы после внесенных изменений. create database if not exists db5 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db5;
+create table продажи (
+    id_tovara int auto_increment primary key,
+    naim_tovara varchar(100) not null,
+    ed_izmer varchar(20) not null,
+    prodano int check (prodano &gt; 0),
+    cena_tovara decimal(10,2) check (cena_tovara &gt; 0)
+) engine=innodb default charset=utf8mb4;
+insert into продажи (naim_tovara, ed_izmer, prodano, cena_tovara) values
+(&#x27;крупа рисовая&#x27;,&#x27;кг&#x27;,10,1.52),(&#x27;молоко&#x27;,&#x27;л&#x27;,2,2.85),(&#x27;конфеты&#x27;,&#x27;кг&#x27;,20,8.4),
+(&#x27;кондитерское изделие&#x27;,&#x27;шт&#x27;,40,2),(&#x27;сахар&#x27;,&#x27;кг&#x27;,30,2.65);
+select naim_tovara, prodano, cena_tovara from продажи order by naim_tovara desc;
+update продажи set prodano = prodano / 2 where naim_tovara = &#x27;конфеты&#x27;;
+delete from продажи where prodano &lt; 10;
+select * from продажи;"><details><summary><b>Задание 5</b><span class="ans-n">ответ №5</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов необходимо выполнить следующие
+задания:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу «Продажи», определив ее поля как
+указано в таблице:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Имя поля</th>
+<th>Описание</th>
+<th>Значение поля</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Id_Tovara</td>
+<td>Код товара</td>
+<td>Целое, обязательное для заполнения, первичный ключ,
+автоинкремент</td>
+</tr>
+<tr class="even">
+<td>Naim_Tovara</td>
+<td>Наименование товара</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="odd">
+<td>Ed_Izmer</td>
+<td>Единица измерения</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="even">
+<td>Prodano</td>
+<td>Количество проданного товара</td>
+<td>Целое, &gt;0</td>
+</tr>
+<tr class="odd">
+<td>Cena_Tovara</td>
+<td>Цена товара</td>
+<td>Вещественное, &gt;0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Заполните таблицу «Продажи» информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Наименование товара</th>
+<th>Единица измерения</th>
+<th>Количество проданного товара</th>
+<th>Цена товара (руб.)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Крупа рисовая</td>
+<td>кг</td>
+<td>10</td>
+<td>1.52</td>
+</tr>
+<tr class="even">
+<td>Молоко</td>
+<td>л</td>
+<td>2</td>
+<td>2.85</td>
+</tr>
+<tr class="odd">
+<td>Конфеты</td>
+<td>кг</td>
+<td>20</td>
+<td>8.4</td>
+</tr>
+<tr class="even">
+<td>Кондитерское изделие</td>
+<td>шт</td>
+<td>40</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>Сахар</td>
+<td>кг</td>
+<td>30</td>
+<td>2.65</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите всю информацию о товарах, упорядочив результаты выборки по
+полю «Наименование Товара» по убыванию. Результат представьте в
+виде:</li>
+</ul>
+<p>Naim_Tovara Prodano Cena_Tovara</p>
+<ul>
+<li><p>Уменьшите количество товара в 2 раза для наименования
+«Конфеты»</p></li>
+<li><p>Удалите информацию о товаре с количеством &lt;10.</p></li>
+<li><p>Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB5 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB5;
+CREATE TABLE Продажи (
+    Id_Tovara INT AUTO_INCREMENT PRIMARY KEY,
+    Naim_Tovara VARCHAR(100) NOT NULL,
+    Ed_Izmer VARCHAR(20) NOT NULL,
+    Prodano INT CHECK (Prodano &gt; 0),
+    Cena_Tovara DECIMAL(10,2) CHECK (Cena_Tovara &gt; 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Продажи (Naim_Tovara, Ed_Izmer, Prodano, Cena_Tovara) VALUES
+(&#x27;Крупа рисовая&#x27;,&#x27;кг&#x27;,10,1.52),(&#x27;Молоко&#x27;,&#x27;л&#x27;,2,2.85),(&#x27;Конфеты&#x27;,&#x27;кг&#x27;,20,8.4),
+(&#x27;Кондитерское изделие&#x27;,&#x27;шт&#x27;,40,2),(&#x27;Сахар&#x27;,&#x27;кг&#x27;,30,2.65);
+SELECT Naim_Tovara, Prodano, Cena_Tovara FROM Продажи ORDER BY Naim_Tovara DESC;
+UPDATE Продажи SET Prodano = Prodano / 2 WHERE Naim_Tovara = &#x27;Конфеты&#x27;;
+DELETE FROM Продажи WHERE Prodano &lt; 10;
+SELECT * FROM Продажи;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запросов ****необходимо ****выполнить следующие задания:**  - создайте базу данных, в ней таблицу «авторы», определив ее поля как указано в таблице:  | имя поля | описание | значение поля | | --- | --- | --- | | id_avtora | идентификатор автора | целое, обязательное для заполнения, первичный ключ | | fam_avtora | фамилия автора | текстовое, обязательное для заполнения | | imia_avtora | имя автора | текстовое, обязательное для заполнения | | nazv_proizv | название произведения | текстовое, обязательное для заполнения |  - заполните таблицу «авторы» информацией в соответствии с контрольным примером:  | идентификатор автора | фамилия автора | имя автора | название произведения | | --- | --- | --- | --- | | 1 | чергинец | николай | сыновья | | 2 | шемякин | иван | сердце на ладони | | 3 | шемякин | иван | глубокое течение | | 4 | метлицкий | николай | обелиск во ржи | | 5 | короткевич | владимир | черный замок ольшанский |  - выведите всю информацию об авторах, упорядочив результаты выборки по полю «название произведения» по убыванию. результат представьте в виде:  fam_avtora        imia_avtora        nazv_proizv  - измените значение поля «имя автора» на «николай михайлович» для автора с фамилией «метлицкий»  - удалите из таблицы информацию по автору короткевич.  - выведите информацию из таблицы после внесенных изменений. create database if not exists db6 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db6;
+create table авторы (
+    id_avtora int primary key,
+    fam_avtora varchar(50) not null,
+    imia_avtora varchar(50) not null,
+    nazv_proizv varchar(150) not null
+) engine=innodb default charset=utf8mb4;
+insert into авторы values
+(1,&#x27;чергинец&#x27;,&#x27;николай&#x27;,&#x27;сыновья&#x27;),(2,&#x27;шемякин&#x27;,&#x27;иван&#x27;,&#x27;сердце на ладони&#x27;),
+(3,&#x27;шемякин&#x27;,&#x27;иван&#x27;,&#x27;глубокое течение&#x27;),(4,&#x27;метлицкий&#x27;,&#x27;николай&#x27;,&#x27;обелиск во ржи&#x27;),
+(5,&#x27;короткевич&#x27;,&#x27;владимир&#x27;,&#x27;черный замок ольшанский&#x27;);
+select fam_avtora, imia_avtora, nazv_proizv from авторы order by nazv_proizv desc;
+update авторы set imia_avtora = &#x27;николай михайлович&#x27; where fam_avtora = &#x27;метлицкий&#x27;;
+delete from авторы where fam_avtora = &#x27;короткевич&#x27;;
+select * from авторы;"><details><summary><b>Задание 6</b><span class="ans-n">ответ №6</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов необходимо выполнить следующие
+задания:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу «Авторы», определив ее поля как
+указано в таблице:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Имя поля</th>
+<th>Описание</th>
+<th>Значение поля</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Id_Avtora</td>
+<td>Идентификатор автора</td>
+<td>Целое, обязательное для заполнения, первичный ключ</td>
+</tr>
+<tr class="even">
+<td>Fam_Avtora</td>
+<td>Фамилия автора</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="odd">
+<td>Imia_Avtora</td>
+<td>Имя автора</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="even">
+<td>Nazv_Proizv</td>
+<td>Название произведения</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Заполните таблицу «Авторы» информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Идентификатор автора</th>
+<th>Фамилия автора</th>
+<th>Имя автора</th>
+<th>Название произведения</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Чергинец</td>
+<td>Николай</td>
+<td>Сыновья</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Шемякин</td>
+<td>Иван</td>
+<td>Сердце на ладони</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Шемякин</td>
+<td>Иван</td>
+<td>Глубокое течение</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Метлицкий</td>
+<td>Николай</td>
+<td>Обелиск во ржи</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Короткевич</td>
+<td>Владимир</td>
+<td>Черный замок Ольшанский</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите всю информацию об авторах, упорядочив результаты выборки по
+полю «Название произведения» по убыванию. Результат представьте в
+виде:</li>
+</ul>
+<p>Fam_Avtora Imia_Avtora Nazv_Proizv</p>
+<ul>
+<li><p>Измените значение поля «Имя автора» на «Николай Михайлович» для
+автора с фамилией «Метлицкий»</p></li>
+<li><p>Удалите из таблицы информацию по автору Короткевич.</p></li>
+<li><p>Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB6 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB6;
+CREATE TABLE Авторы (
+    Id_Avtora INT PRIMARY KEY,
+    Fam_Avtora VARCHAR(50) NOT NULL,
+    Imia_Avtora VARCHAR(50) NOT NULL,
+    Nazv_Proizv VARCHAR(150) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Авторы VALUES
+(1,&#x27;Чергинец&#x27;,&#x27;Николай&#x27;,&#x27;Сыновья&#x27;),(2,&#x27;Шемякин&#x27;,&#x27;Иван&#x27;,&#x27;Сердце на ладони&#x27;),
+(3,&#x27;Шемякин&#x27;,&#x27;Иван&#x27;,&#x27;Глубокое течение&#x27;),(4,&#x27;Метлицкий&#x27;,&#x27;Николай&#x27;,&#x27;Обелиск во ржи&#x27;),
+(5,&#x27;Короткевич&#x27;,&#x27;Владимир&#x27;,&#x27;Черный замок Ольшанский&#x27;);
+SELECT Fam_Avtora, Imia_Avtora, Nazv_Proizv FROM Авторы ORDER BY Nazv_Proizv DESC;
+UPDATE Авторы SET Imia_Avtora = &#x27;Николай Михайлович&#x27; WHERE Fam_Avtora = &#x27;Метлицкий&#x27;;
+DELETE FROM Авторы WHERE Fam_Avtora = &#x27;Короткевич&#x27;;
+SELECT * FROM Авторы;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запросов ****необходимо ****выполнить следующие задания:**  - создайте базу данных, в ней таблицу «авторы», определив ее поля как указано в таблице:  | имя поля | описание | значение поля | | --- | --- | --- | | id_avtora | идентификатор автора | целое, обязательное для заполнения, первичный ключ | | fam_avtora | фамилия автора | текстовое, обязательное для заполнения | | imia_avtora | имя автора | текстовое, обязательное для заполнения | | nazv_proizv | название произведения | текстовое, обязательное для заполнения |  - заполните таблицу «авторы» информацией в соответствии с контрольным примером:  | идентификатор автора | фамилия автора | имя автора | название произведения | | --- | --- | --- | --- | | 1 | чергинец | николай | сыновья | | 2 | шемякин | иван | сердце на ладони | | 3 | шемякин | иван | глубокое течение | | 4 | метлицкий | николай | обелиск во ржи | | 5 | короткевич | владимир | черный замок ольшанский |  - выведите информацию о произведениях, написанных иваном шемякиным, в виде:  fam_avtora        imia_avtora        nazv_proizv  - измените значение поля «идентификатор автора», увеличив его на 10 для автора с фамилией «метлицкий».  - удалите информацию об авторах, чьи фамилии начинаются с буквы «к».  - выведите информацию из таблицы после внесенных изменений. create database if not exists db7 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db7;
+create table авторы (
+    id_avtora int primary key,
+    fam_avtora varchar(50) not null,
+    imia_avtora varchar(50) not null,
+    nazv_proizv varchar(150) not null
+) engine=innodb default charset=utf8mb4;
+insert into авторы values
+(1,&#x27;чергинец&#x27;,&#x27;николай&#x27;,&#x27;сыновья&#x27;),(2,&#x27;шемякин&#x27;,&#x27;иван&#x27;,&#x27;сердце на ладони&#x27;),
+(3,&#x27;шемякин&#x27;,&#x27;иван&#x27;,&#x27;глубокое течение&#x27;),(4,&#x27;метлицкий&#x27;,&#x27;николай&#x27;,&#x27;обелиск во ржи&#x27;),
+(5,&#x27;короткевич&#x27;,&#x27;владимир&#x27;,&#x27;черный замок ольшанский&#x27;);
+select fam_avtora, imia_avtora, nazv_proizv from авторы where fam_avtora = &#x27;шемякин&#x27; and imia_avtora = &#x27;иван&#x27;;
+update авторы set id_avtora = id_avtora + 10 where fam_avtora = &#x27;метлицкий&#x27;;
+delete from авторы where fam_avtora like &#x27;к%&#x27;;
+select * from авторы;"><details><summary><b>Задание 7</b><span class="ans-n">ответ №7</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов необходимо выполнить следующие
+задания:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу «Авторы», определив ее поля как
+указано в таблице:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Имя поля</th>
+<th>Описание</th>
+<th>Значение поля</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Id_Avtora</td>
+<td>Идентификатор автора</td>
+<td>Целое, обязательное для заполнения, первичный ключ</td>
+</tr>
+<tr class="even">
+<td>Fam_Avtora</td>
+<td>Фамилия автора</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="odd">
+<td>Imia_Avtora</td>
+<td>Имя автора</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="even">
+<td>Nazv_Proizv</td>
+<td>Название произведения</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Заполните таблицу «Авторы» информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Идентификатор автора</th>
+<th>Фамилия автора</th>
+<th>Имя автора</th>
+<th>Название произведения</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Чергинец</td>
+<td>Николай</td>
+<td>Сыновья</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Шемякин</td>
+<td>Иван</td>
+<td>Сердце на ладони</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Шемякин</td>
+<td>Иван</td>
+<td>Глубокое течение</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Метлицкий</td>
+<td>Николай</td>
+<td>Обелиск во ржи</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Короткевич</td>
+<td>Владимир</td>
+<td>Черный замок Ольшанский</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите информацию о произведениях, написанных Иваном Шемякиным, в
+виде:</li>
+</ul>
+<p>Fam_Avtora Imia_Avtora Nazv_Proizv</p>
+<ul>
+<li><p>Измените значение поля «Идентификатор автора», увеличив его на 10
+для автора с фамилией «Метлицкий».</p></li>
+<li><p>Удалите информацию об авторах, чьи фамилии начинаются с буквы
+«К».</p></li>
+<li><p>Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB7 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB7;
+CREATE TABLE Авторы (
+    Id_Avtora INT PRIMARY KEY,
+    Fam_Avtora VARCHAR(50) NOT NULL,
+    Imia_Avtora VARCHAR(50) NOT NULL,
+    Nazv_Proizv VARCHAR(150) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Авторы VALUES
+(1,&#x27;Чергинец&#x27;,&#x27;Николай&#x27;,&#x27;Сыновья&#x27;),(2,&#x27;Шемякин&#x27;,&#x27;Иван&#x27;,&#x27;Сердце на ладони&#x27;),
+(3,&#x27;Шемякин&#x27;,&#x27;Иван&#x27;,&#x27;Глубокое течение&#x27;),(4,&#x27;Метлицкий&#x27;,&#x27;Николай&#x27;,&#x27;Обелиск во ржи&#x27;),
+(5,&#x27;Короткевич&#x27;,&#x27;Владимир&#x27;,&#x27;Черный замок Ольшанский&#x27;);
+SELECT Fam_Avtora, Imia_Avtora, Nazv_Proizv FROM Авторы WHERE Fam_Avtora = &#x27;Шемякин&#x27; AND Imia_Avtora = &#x27;Иван&#x27;;
+UPDATE Авторы SET Id_Avtora = Id_Avtora + 10 WHERE Fam_Avtora = &#x27;Метлицкий&#x27;;
+DELETE FROM Авторы WHERE Fam_Avtora LIKE &#x27;К%&#x27;;
+SELECT * FROM Авторы;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запросов ****необходимо ****выполнить следующие задания****:**  - создайте бд mybase, поместите в нее таблицы (определив первичные и внешние ключи). таблицы необходимо связать по полю табельный номер:  «начисления»  номер записи *  табельный номер  месяц оплаты  премия (%)  «справочник работников»  табельный номер *  фио  должность  оклад  - заполните таблицы записями (как минимум 3).  - создайте запрос для вывода информации из таблиц в виде:  фио должность оклад месяц оплаты премия (%)  - создайте новое поле в таблице «справочник работников» для хранения информации о паспортных данных работника.  - выведите структуру таблицы после внесенных изменений. create database if not exists mybase8 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase8;
+create table справочник_работников (
+    табельный_номер int primary key,
+    фио varchar(100) not null,
+    должность varchar(100) not null,
+    оклад decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+create table начисления (
+    номер_записи int primary key,
+    табельный_номер int not null,
+    месяц_оплаты varchar(20) not null,
+    премия_процент decimal(5,2),
+    constraint fk_nach8 foreign key (табельный_номер) references справочник_работников(табельный_номер)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_работников values
+(277,&#x27;иванов и.и.&#x27;,&#x27;инженер&#x27;,1500.00),(278,&#x27;петров п.р.&#x27;,&#x27;бухгалтер&#x27;,1400.00),(279,&#x27;сидоров с.с.&#x27;,&#x27;менеджер&#x27;,1300.00);
+insert into начисления values (1,277,&#x27;январь&#x27;,10.00),(2,278,&#x27;январь&#x27;,15.00),(3,279,&#x27;февраль&#x27;,12.50);
+select s.фио, s.должность, s.оклад, n.месяц_оплаты, n.премия_процент
+from справочник_работников s join начисления n on s.табельный_номер = n.табельный_номер;
+alter table справочник_работников add column паспортные_данные varchar(100);
+describe справочник_работников;"><details><summary><b>Задание 8</b><span class="ans-n">ответ №8</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов необходимо выполнить следующие
+задания:</strong></p>
+<ul>
+<li>Создайте БД MyBase, поместите в нее таблицы (определив первичные и
+внешние ключи). Таблицы необходимо связать по полю Табельный номер:</li>
+</ul>
+<p>«Начисления»</p>
+<p>Номер записи *</p>
+<p>Табельный номер</p>
+<p>Месяц оплаты</p>
+<p>Премия (%)</p>
+<p>«Справочник работников»</p>
+<p>Табельный номер *</p>
+<p>ФИО</p>
+<p>Должность</p>
+<p>Оклад</p>
+<ul>
+<li><p>Заполните таблицы записями (как минимум 3).</p></li>
+<li><p>Создайте запрос для вывода информации из таблиц в виде:</p></li>
+</ul>
+<p>ФИО Должность Оклад Месяц оплаты Премия (%)</p>
+<ul>
+<li><p>Создайте новое поле в таблице «Справочник работников» для
+хранения информации о паспортных данных работника.</p></li>
+<li><p>Выведите структуру таблицы после внесенных изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase8 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase8;
+CREATE TABLE Справочник_работников (
+    Табельный_номер INT PRIMARY KEY,
+    ФИО VARCHAR(100) NOT NULL,
+    Должность VARCHAR(100) NOT NULL,
+    Оклад DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Начисления (
+    Номер_записи INT PRIMARY KEY,
+    Табельный_номер INT NOT NULL,
+    Месяц_оплаты VARCHAR(20) NOT NULL,
+    Премия_процент DECIMAL(5,2),
+    CONSTRAINT fk_nach8 FOREIGN KEY (Табельный_номер) REFERENCES Справочник_работников(Табельный_номер)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_работников VALUES
+(277,&#x27;Иванов И.И.&#x27;,&#x27;Инженер&#x27;,1500.00),(278,&#x27;Петров П.Р.&#x27;,&#x27;Бухгалтер&#x27;,1400.00),(279,&#x27;Сидоров С.С.&#x27;,&#x27;Менеджер&#x27;,1300.00);
+INSERT INTO Начисления VALUES (1,277,&#x27;Январь&#x27;,10.00),(2,278,&#x27;Январь&#x27;,15.00),(3,279,&#x27;Февраль&#x27;,12.50);
+SELECT s.ФИО, s.Должность, s.Оклад, n.Месяц_оплаты, n.Премия_процент
+FROM Справочник_работников s JOIN Начисления n ON s.Табельный_номер = n.Табельный_номер;
+ALTER TABLE Справочник_работников ADD COLUMN Паспортные_данные VARCHAR(100);
+DESCRIBE Справочник_работников;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запросов ****необходимо ****выполнить следующие задания:**  - создайте базу данных, в ней таблицу «авторы», определив ее поля как указано в таблице:  | имя поля | описание | значение поля | | --- | --- | --- | | id_avtora | идентификатор автора | целое, обязательное для заполнения, первичный ключ | | fam_avtora | фамилия автора | текстовое, обязательное для заполнения | | imia_avtora | имя автора | текстовое, обязательное для заполнения | | nazv_proizv | название произведения | текстовое, обязательное для заполнения |  - заполните таблицу «авторы» информацией в соответствии с контрольным примером:  | идентификатор автора | фамилия автора | имя автора | название произведения | | --- | --- | --- | --- | | 1 | чергинец | николай | сыновья | | 2 | шемякин | иван | сердце на ладони | | 3 | шемякин | иван | глубокое течение | | 4 | метлицкий | николай | обелиск во ржи | | 5 | короткевич | владимир | черный замок ольшанский |  - выведите информацию о произведениях, фамилии авторов у которых начинаются с буквы «к» в виде   fam_avtora        imia_avtora        nazv_proizv  - измените значение поля «название произведения» на «чорны замак альшанскi» для автора с фамилией «короткевич»  - удалите информацию о произведении «обелиск во ржи».  - выведите информацию из таблицы после внесенных изменений. create database if not exists db9 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db9;
+create table авторы (
+    id_avtora int primary key,
+    fam_avtora varchar(50) not null,
+    imia_avtora varchar(50) not null,
+    nazv_proizv varchar(150) not null
+) engine=innodb default charset=utf8mb4;
+insert into авторы values
+(1,&#x27;чергинец&#x27;,&#x27;николай&#x27;,&#x27;сыновья&#x27;),(2,&#x27;шемякин&#x27;,&#x27;иван&#x27;,&#x27;сердце на ладони&#x27;),
+(3,&#x27;шемякин&#x27;,&#x27;иван&#x27;,&#x27;глубокое течение&#x27;),(4,&#x27;метлицкий&#x27;,&#x27;николай&#x27;,&#x27;обелиск во ржи&#x27;),
+(5,&#x27;короткевич&#x27;,&#x27;владимир&#x27;,&#x27;черный замок ольшанский&#x27;);
+select fam_avtora, imia_avtora, nazv_proizv from авторы where fam_avtora like &#x27;к%&#x27;;
+update авторы set nazv_proizv = &#x27;чорны замак альшанскi&#x27; where fam_avtora = &#x27;короткевич&#x27;;
+delete from авторы where nazv_proizv = &#x27;обелиск во ржи&#x27;;
+select * from авторы;"><details><summary><b>Задание 9</b><span class="ans-n">ответ №9</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов необходимо выполнить следующие
+задания:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу «Авторы», определив ее поля как
+указано в таблице:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Имя поля</th>
+<th>Описание</th>
+<th>Значение поля</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Id_Avtora</td>
+<td>Идентификатор автора</td>
+<td>Целое, обязательное для заполнения, первичный ключ</td>
+</tr>
+<tr class="even">
+<td>Fam_Avtora</td>
+<td>Фамилия автора</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="odd">
+<td>Imia_Avtora</td>
+<td>Имя автора</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="even">
+<td>Nazv_Proizv</td>
+<td>Название произведения</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Заполните таблицу «Авторы» информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Идентификатор автора</th>
+<th>Фамилия автора</th>
+<th>Имя автора</th>
+<th>Название произведения</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Чергинец</td>
+<td>Николай</td>
+<td>Сыновья</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Шемякин</td>
+<td>Иван</td>
+<td>Сердце на ладони</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Шемякин</td>
+<td>Иван</td>
+<td>Глубокое течение</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Метлицкий</td>
+<td>Николай</td>
+<td>Обелиск во ржи</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Короткевич</td>
+<td>Владимир</td>
+<td>Черный замок Ольшанский</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите информацию о произведениях, фамилии авторов у которых
+начинаются с буквы «К» в виде</li>
+</ul>
+<p>Fam_Avtora Imia_Avtora Nazv_Proizv</p>
+<ul>
+<li><p>Измените значение поля «Название произведения» на «Чорны замак
+Альшанскi» для автора с фамилией «Короткевич»</p></li>
+<li><p>Удалите информацию о произведении «Обелиск во ржи».</p></li>
+<li><p>Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB9 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB9;
+CREATE TABLE Авторы (
+    Id_Avtora INT PRIMARY KEY,
+    Fam_Avtora VARCHAR(50) NOT NULL,
+    Imia_Avtora VARCHAR(50) NOT NULL,
+    Nazv_Proizv VARCHAR(150) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Авторы VALUES
+(1,&#x27;Чергинец&#x27;,&#x27;Николай&#x27;,&#x27;Сыновья&#x27;),(2,&#x27;Шемякин&#x27;,&#x27;Иван&#x27;,&#x27;Сердце на ладони&#x27;),
+(3,&#x27;Шемякин&#x27;,&#x27;Иван&#x27;,&#x27;Глубокое течение&#x27;),(4,&#x27;Метлицкий&#x27;,&#x27;Николай&#x27;,&#x27;Обелиск во ржи&#x27;),
+(5,&#x27;Короткевич&#x27;,&#x27;Владимир&#x27;,&#x27;Черный замок Ольшанский&#x27;);
+SELECT Fam_Avtora, Imia_Avtora, Nazv_Proizv FROM Авторы WHERE Fam_Avtora LIKE &#x27;К%&#x27;;
+UPDATE Авторы SET Nazv_Proizv = &#x27;Чорны замак Альшанскi&#x27; WHERE Fam_Avtora = &#x27;Короткевич&#x27;;
+DELETE FROM Авторы WHERE Nazv_Proizv = &#x27;Обелиск во ржи&#x27;;
+SELECT * FROM Авторы;</code></pre></details></article>
+<article class="card" data-s="** ****с помощью sql-запросов ****необходимо ****выполнить следующие задания:**  - создайте бд mybase, поместите в нее таблицы (определив первичные и внешние ключи). таблицы необходимо связать 1 ко многим по полю код книги):  «поступление книг»  номер_накладной *  код_книги  количество_экземпляров   дата_поступления  «справочник книг»  код_книги *  название_книги  издательство  цена_одного_экземпляра  - заполните таблицы записями (как минимум 3 записей)  - создайте хранимую процедуру с входным параметром «издательство» для вывода информации о книгах по конкретному издательству.  выполните процедуру.  - создайте запрос на удаление информации о поступлении книг, с заданным диапазоном количества экземпляров.  - выведите информацию из таблицы после внесенных изменений. create database if not exists mybase10 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase10;
+create table справочник_книг (
+    код_книги int primary key,
+    название_книги varchar(150) not null,
+    издательство varchar(100) not null,
+    цена_одного_экземпляра decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+create table поступление_книг (
+    номер_накладной int primary key,
+    код_книги int not null,
+    количество_экземпляров int not null,
+    дата_поступления date not null,
+    constraint fk_kniga10 foreign key (код_книги) references справочник_книг(код_книги)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_книг values
+(1,&#x27;война и мир&#x27;,&#x27;эксмо&#x27;,500.00),(2,&#x27;мастер и маргарита&#x27;,&#x27;аст&#x27;,450.00),(3,&#x27;преступление и наказание&#x27;,&#x27;питер&#x27;,400.00);
+insert into поступление_книг values
+(101,1,50,&#x27;2025-01-10&#x27;),(102,2,30,&#x27;2025-02-15&#x27;),(103,3,20,&#x27;2025-03-20&#x27;);
+delimiter //
+create procedure getbooksbypublisher(in p_издательство varchar(100))
+begin
+    select * from справочник_книг where издательство = p_издательство;
+end //
+delimiter ;
+call getbooksbypublisher(&#x27;эксмо&#x27;);
+delete from поступление_книг where количество_экземпляров between 25 and 55;
+select * from поступление_книг;"><details><summary><b>Задание 10</b><span class="ans-n">ответ №10</span></summary>
+<div class="task"><p>** С помощью SQL-запросов необходимо выполнить следующие
+задания:**</p>
+<ul>
+<li>Создайте БД MyBase, поместите в нее таблицы (определив первичные и
+внешние ключи). Таблицы необходимо связать 1 ко многим по полю Код
+книги):</li>
+</ul>
+<p>«Поступление Книг»</p>
+<p>Номер_накладной *</p>
+<p>Код_книги</p>
+<p>Количество_экземпляров</p>
+<p>Дата_поступления</p>
+<p>«Справочник Книг»</p>
+<p>Код_книги *</p>
+<p>Название_книги</p>
+<p>Издательство</p>
+<p>Цена_одного_экземпляра</p>
+<ul>
+<li><p>Заполните таблицы записями (как минимум 3 записей)</p></li>
+<li><p>Создайте хранимую процедуру с входным параметром «Издательство»
+для вывода информации о книгах по конкретному издательству. Выполните
+процедуру.</p></li>
+<li><p>Создайте запрос на удаление информации о поступлении книг, с
+заданным диапазоном количества экземпляров.</p></li>
+<li><p>Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase10 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase10;
+CREATE TABLE Справочник_Книг (
+    Код_книги INT PRIMARY KEY,
+    Название_книги VARCHAR(150) NOT NULL,
+    Издательство VARCHAR(100) NOT NULL,
+    Цена_одного_экземпляра DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Поступление_Книг (
+    Номер_накладной INT PRIMARY KEY,
+    Код_книги INT NOT NULL,
+    Количество_экземпляров INT NOT NULL,
+    Дата_поступления DATE NOT NULL,
+    CONSTRAINT fk_kniga10 FOREIGN KEY (Код_книги) REFERENCES Справочник_Книг(Код_книги)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_Книг VALUES
+(1,&#x27;Война и мир&#x27;,&#x27;Эксмо&#x27;,500.00),(2,&#x27;Мастер и Маргарита&#x27;,&#x27;АСТ&#x27;,450.00),(3,&#x27;Преступление и наказание&#x27;,&#x27;Питер&#x27;,400.00);
+INSERT INTO Поступление_Книг VALUES
+(101,1,50,&#x27;2025-01-10&#x27;),(102,2,30,&#x27;2025-02-15&#x27;),(103,3,20,&#x27;2025-03-20&#x27;);
+DELIMITER //
+CREATE PROCEDURE GetBooksByPublisher(IN p_Издательство VARCHAR(100))
+BEGIN
+    SELECT * FROM Справочник_Книг WHERE Издательство = p_Издательство;
+END //
+DELIMITER ;
+CALL GetBooksByPublisher(&#x27;Эксмо&#x27;);
+DELETE FROM Поступление_Книг WHERE Количество_экземпляров BETWEEN 25 AND 55;
+SELECT * FROM Поступление_Книг;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запросов ****необходимо ****выполнить следующие задания:**  - создайте базу данных, в ней таблицу «авторы», определив ее поля как указано в таблице:  | имя поля | описание | значение поля | | --- | --- | --- | | id_avtora | идентификатор автора | целое, первичный ключ | | fam_avtora | фамилия автора | текстовое, обязательное для заполнения | | imia_avtora | имя автора | текстовое, обязательное для заполнения | | nazv_proizv | название произведения | текстовое, обязательное для заполнения | | kol_izd | кол-во изданных экземпляров | числовой, &gt;0 |  - заполните таблицу «авторы» информацией в соответствии с примером:  | идентификатор автора | фамилия автора | имя автора | название произведения | кол-во изданных экземпляров | | --- | --- | --- | --- | --- | | 1 | толстой | лев | война и мир | 500 | | 3 | булгаков | михаил | мастер и маргарита | 800 | | 4 | пушкин | александр | капитанская дочь | 100 |  - выведите на экран информацию об авторах, фамилии которых начинаются на «т» и названиях произведений, написанных ими.  - выведите на экран информацию об авторах, у которых количество изданных экземпляров&gt; 300.  - добавьте в таблицу запись с данными:  | идентификатор автора | фамилия автора | имя автора | название произведения | | --- | --- | --- | --- | | 7 | достоевский | федор | преступление и наказание |  - выведите информацию из таблицы после внесенных изменений. create database if not exists db11 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db11;
+create table авторы (
+    id_avtora int primary key,
+    fam_avtora varchar(50) not null,
+    imia_avtora varchar(50) not null,
+    nazv_proizv varchar(150) not null,
+    kol_izd int check (kol_izd &gt; 0)
+) engine=innodb default charset=utf8mb4;
+insert into авторы values
+(1,&#x27;толстой&#x27;,&#x27;лев&#x27;,&#x27;война и мир&#x27;,500),(3,&#x27;булгаков&#x27;,&#x27;михаил&#x27;,&#x27;мастер и маргарита&#x27;,800),(4,&#x27;пушкин&#x27;,&#x27;александр&#x27;,&#x27;капитанская дочь&#x27;,100);
+select fam_avtora, imia_avtora, nazv_proizv from авторы where fam_avtora like &#x27;т%&#x27;;
+select * from авторы where kol_izd &gt; 300;
+insert into авторы (id_avtora, fam_avtora, imia_avtora, nazv_proizv) values (7,&#x27;достоевский&#x27;,&#x27;федор&#x27;,&#x27;преступление и наказание&#x27;);
+select * from авторы;"><details><summary><b>Задание 11</b><span class="ans-n">ответ №11</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов необходимо выполнить следующие
+задания:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу «Авторы», определив ее поля как
+указано в таблице:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Имя поля</th>
+<th>Описание</th>
+<th>Значение поля</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Id_Avtora</td>
+<td>Идентификатор автора</td>
+<td>Целое, первичный ключ</td>
+</tr>
+<tr class="even">
+<td>Fam_Avtora</td>
+<td>Фамилия автора</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="odd">
+<td>Imia_Avtora</td>
+<td>Имя автора</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="even">
+<td>Nazv_Proizv</td>
+<td>Название произведения</td>
+<td>Текстовое, обязательное для заполнения</td>
+</tr>
+<tr class="odd">
+<td>Kol_izd</td>
+<td>Кол-во изданных экземпляров</td>
+<td>Числовой, &gt;0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Заполните таблицу «Авторы» информацией в соответствии с
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Идентификатор автора</th>
+<th>Фамилия автора</th>
+<th>Имя автора</th>
+<th>Название произведения</th>
+<th>Кол-во изданных экземпляров</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Толстой</td>
+<td>Лев</td>
+<td>Война и мир</td>
+<td>500</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>Булгаков</td>
+<td>Михаил</td>
+<td>Мастер и Маргарита</td>
+<td>800</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>Пушкин</td>
+<td>Александр</td>
+<td>Капитанская дочь</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>Выведите на экран информацию об авторах, фамилии которых
+начинаются на «Т» и названиях произведений, написанных ими.</p></li>
+<li><p>Выведите на экран информацию об авторах, у которых количество
+изданных экземпляров&gt; 300.</p></li>
+<li><p>Добавьте в таблицу запись с данными:</p></li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Идентификатор автора</th>
+<th>Фамилия автора</th>
+<th>Имя автора</th>
+<th>Название произведения</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7</td>
+<td>Достоевский</td>
+<td>Федор</td>
+<td>Преступление и наказание</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите информацию из таблицы после внесенных изменений.</li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB11 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB11;
+CREATE TABLE Авторы (
+    Id_Avtora INT PRIMARY KEY,
+    Fam_Avtora VARCHAR(50) NOT NULL,
+    Imia_Avtora VARCHAR(50) NOT NULL,
+    Nazv_Proizv VARCHAR(150) NOT NULL,
+    Kol_izd INT CHECK (Kol_izd &gt; 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Авторы VALUES
+(1,&#x27;Толстой&#x27;,&#x27;Лев&#x27;,&#x27;Война и мир&#x27;,500),(3,&#x27;Булгаков&#x27;,&#x27;Михаил&#x27;,&#x27;Мастер и Маргарита&#x27;,800),(4,&#x27;Пушкин&#x27;,&#x27;Александр&#x27;,&#x27;Капитанская дочь&#x27;,100);
+SELECT Fam_Avtora, Imia_Avtora, Nazv_Proizv FROM Авторы WHERE Fam_Avtora LIKE &#x27;Т%&#x27;;
+SELECT * FROM Авторы WHERE Kol_izd &gt; 300;
+INSERT INTO Авторы (Id_Avtora, Fam_Avtora, Imia_Avtora, Nazv_Proizv) VALUES (7,&#x27;Достоевский&#x27;,&#x27;Федор&#x27;,&#x27;Преступление и наказание&#x27;);
+SELECT * FROM Авторы;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запроса ****необходимо ****выполнить следующие действия:**  - создайте базу данных, в ней таблицу spr_lekarstv со следующей структурой:  kod_lek (код лекарства) – целое, ключевое поле  nazv_lek (название лекарства) - текстовое  proizv (страна-производитель) - текстовое  srok (срок годности) - дата  pokazania (показания) – текстовое  - заполните таблицу информацией в соответствии с контрольным примером:  | код лекарства | название лекарства | страна-производитель | срок годности (дата) | показания | | --- | --- | --- | --- | --- | | 25 | хиконцил | словения | 01.12.2027 | антибиотик | | 71 | тетрациклин | беларусь | 01.10.2027 | антибиотик | | 84 | но-шпа | германия | 01.09.2026 | гастрит, холецистит | | 97 | дротаверин | беларусь | 01.09.2025 | гастрит |  - выведите на экран список лекарств, которые применяются при лечении гастрита в виде:  названиелекарства страна-производитель срокгодности показания  - увеличьте срок годности лекарства до 01.01.2027 для лекарства «дротаверин».  - удалите информацию из таблицы с истекшим сроком годности.  - выведите информацию из таблицы после внесенных изменений. create database if not exists db12 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db12;
+create table spr_lekarstv (
+    kod_lek int primary key,
+    nazv_lek varchar(100) not null,
+    proizv varchar(100) not null,
+    srok date not null,
+    pokazania varchar(200)
+) engine=innodb default charset=utf8mb4;
+insert into spr_lekarstv values
+(25,&#x27;хиконцил&#x27;,&#x27;словения&#x27;,&#x27;2027-12-01&#x27;,&#x27;антибиотик&#x27;),(71,&#x27;тетрациклин&#x27;,&#x27;беларусь&#x27;,&#x27;2027-10-01&#x27;,&#x27;антибиотик&#x27;),
+(84,&#x27;но-шпа&#x27;,&#x27;германия&#x27;,&#x27;2026-09-01&#x27;,&#x27;гастрит, холецистит&#x27;),(97,&#x27;дротаверин&#x27;,&#x27;беларусь&#x27;,&#x27;2025-09-01&#x27;,&#x27;гастрит&#x27;);
+select nazv_lek as названиелекарства, proizv as страна_производитель, srok as срокгодности, pokazania
+from spr_lekarstv where pokazania like &#x27;%гастрит%&#x27;;
+update spr_lekarstv set srok = &#x27;2027-01-01&#x27; where nazv_lek = &#x27;дротаверин&#x27;;
+delete from spr_lekarstv where srok &lt; curdate();
+select * from spr_lekarstv;"><details><summary><b>Задание 12</b><span class="ans-n">ответ №12</span></summary>
+<div class="task"><p><strong>С помощью SQL-запроса необходимо выполнить следующие
+действия:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу Spr_Lekarstv со следующей
+структурой:</li>
+</ul>
+<p>Kod_Lek (Код лекарства) – целое, ключевое поле</p>
+<p>Nazv_Lek (Название лекарства) - текстовое</p>
+<p>Proizv (Страна-производитель) - текстовое</p>
+<p>Srok (Срок годности) - дата</p>
+<p>Pokazania (Показания) – текстовое</p>
+<ul>
+<li>Заполните таблицу информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Код лекарства</th>
+<th>Название лекарства</th>
+<th>Страна-производитель</th>
+<th>Срок годности (дата)</th>
+<th>Показания</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>25</td>
+<td>Хиконцил</td>
+<td>Словения</td>
+<td>01.12.2027</td>
+<td>антибиотик</td>
+</tr>
+<tr class="even">
+<td>71</td>
+<td>Тетрациклин</td>
+<td>Беларусь</td>
+<td>01.10.2027</td>
+<td>антибиотик</td>
+</tr>
+<tr class="odd">
+<td>84</td>
+<td>Но-шпа</td>
+<td>Германия</td>
+<td>01.09.2026</td>
+<td>Гастрит, холецистит</td>
+</tr>
+<tr class="even">
+<td>97</td>
+<td>Дротаверин</td>
+<td>Беларусь</td>
+<td>01.09.2025</td>
+<td>Гастрит</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите на экран список лекарств, которые применяются при лечении
+гастрита в виде:</li>
+</ul>
+<p>НазваниеЛекарства Страна-производитель СрокГодности Показания</p>
+<ul>
+<li><p>Увеличьте срок годности лекарства до 01.01.2027 для лекарства
+«Дротаверин».</p></li>
+<li><p>Удалите информацию из таблицы с истекшим сроком
+годности.</p></li>
+<li><p>Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB12 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB12;
+CREATE TABLE Spr_Lekarstv (
+    Kod_Lek INT PRIMARY KEY,
+    Nazv_Lek VARCHAR(100) NOT NULL,
+    Proizv VARCHAR(100) NOT NULL,
+    Srok DATE NOT NULL,
+    Pokazania VARCHAR(200)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Spr_Lekarstv VALUES
+(25,&#x27;Хиконцил&#x27;,&#x27;Словения&#x27;,&#x27;2027-12-01&#x27;,&#x27;антибиотик&#x27;),(71,&#x27;Тетрациклин&#x27;,&#x27;Беларусь&#x27;,&#x27;2027-10-01&#x27;,&#x27;антибиотик&#x27;),
+(84,&#x27;Но-шпа&#x27;,&#x27;Германия&#x27;,&#x27;2026-09-01&#x27;,&#x27;Гастрит, холецистит&#x27;),(97,&#x27;Дротаверин&#x27;,&#x27;Беларусь&#x27;,&#x27;2025-09-01&#x27;,&#x27;Гастрит&#x27;);
+SELECT Nazv_Lek AS НазваниеЛекарства, Proizv AS Страна_производитель, Srok AS СрокГодности, Pokazania
+FROM Spr_Lekarstv WHERE Pokazania LIKE &#x27;%Гастрит%&#x27;;
+UPDATE Spr_Lekarstv SET Srok = &#x27;2027-01-01&#x27; WHERE Nazv_Lek = &#x27;Дротаверин&#x27;;
+DELETE FROM Spr_Lekarstv WHERE Srok &lt; CURDATE();
+SELECT * FROM Spr_Lekarstv;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запрос****ов**** ****необходимо ****выполнить следующие действия:**  - создайте бд mybase, поместить в нее таблицы (определить первичные и внешние ключи). связь 1 ко многим по полю код лекарства:   «поступление лекарств»  номер накладной *  дата поступления  код лекарства  количество  «справочник лекарств»  код лекарства *  название лекарства  страна-производитель  цена лекарства  - заполните таблицы записями (как минимум по 2 записи в каждой таблице)  - добавьте новое поле в таблицу «поступление лекарств», содержащее информацию о поставщике лекарств. выведите структуру данной таблицы.  - удалите информацию из таблицы «справочник лекарств» по заданному диапазону цены лекарства.  - выведите информацию из таблиц после внесенных изменений. create database if not exists mybase13 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase13;
+create table справочник_лекарств (
+    код_лекарства int primary key,
+    название_лекарства varchar(100) not null,
+    страна_производитель varchar(100) not null,
+    цена_лекарства decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+create table поступление_лекарств (
+    номер_накладной int primary key,
+    дата_поступления date not null,
+    код_лекарства int not null,
+    количество int not null,
+    constraint fk_lek13 foreign key (код_лекарства) references справочник_лекарств(код_лекарства)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_лекарств values (25,&#x27;хиконцил&#x27;,&#x27;словения&#x27;,120.00),(71,&#x27;тетрациклин&#x27;,&#x27;беларусь&#x27;,80.00);
+insert into поступление_лекарств values (1,&#x27;2025-01-10&#x27;,25,100),(2,&#x27;2025-02-15&#x27;,71,200);
+alter table поступление_лекарств add column поставщик varchar(100);
+describe поступление_лекарств;
+delete from поступление_лекарств where код_лекарства in (select код_лекарства from справочник_лекарств where цена_лекарства between 50 and 100);
+delete from справочник_лекарств where цена_лекарства between 50 and 100;
+select * from справочник_лекарств;
+select * from поступление_лекарств;"><details><summary><b>Задание 13</b><span class="ans-n">ответ №13</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов необходимо выполнить следующие
+действия:</strong></p>
+<ul>
+<li>Создайте БД MyBase, поместить в нее таблицы (определить первичные и
+внешние ключи). Связь 1 ко многим по полю Код лекарства:</li>
+</ul>
+<p>«Поступление лекарств»</p>
+<p>Номер накладной *</p>
+<p>Дата поступления</p>
+<p>Код лекарства</p>
+<p>Количество</p>
+<p>«Справочник лекарств»</p>
+<p>Код лекарства *</p>
+<p>Название лекарства</p>
+<p>Страна-производитель</p>
+<p>Цена лекарства</p>
+<ul>
+<li><p>Заполните таблицы записями (как минимум по 2 записи в каждой
+таблице)</p></li>
+<li><p>Добавьте новое поле в таблицу «Поступление лекарств», содержащее
+информацию о поставщике лекарств. Выведите структуру данной
+таблицы.</p></li>
+<li><p>Удалите информацию из таблицы «Справочник лекарств» по заданному
+диапазону цены лекарства.</p></li>
+<li><p>Выведите информацию из таблиц после внесенных изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase13 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase13;
+CREATE TABLE Справочник_лекарств (
+    Код_лекарства INT PRIMARY KEY,
+    Название_лекарства VARCHAR(100) NOT NULL,
+    Страна_производитель VARCHAR(100) NOT NULL,
+    Цена_лекарства DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Поступление_лекарств (
+    Номер_накладной INT PRIMARY KEY,
+    Дата_поступления DATE NOT NULL,
+    Код_лекарства INT NOT NULL,
+    Количество INT NOT NULL,
+    CONSTRAINT fk_lek13 FOREIGN KEY (Код_лекарства) REFERENCES Справочник_лекарств(Код_лекарства)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_лекарств VALUES (25,&#x27;Хиконцил&#x27;,&#x27;Словения&#x27;,120.00),(71,&#x27;Тетрациклин&#x27;,&#x27;Беларусь&#x27;,80.00);
+INSERT INTO Поступление_лекарств VALUES (1,&#x27;2025-01-10&#x27;,25,100),(2,&#x27;2025-02-15&#x27;,71,200);
+ALTER TABLE Поступление_лекарств ADD COLUMN Поставщик VARCHAR(100);
+DESCRIBE Поступление_лекарств;
+DELETE FROM Поступление_лекарств WHERE Код_лекарства IN (SELECT Код_лекарства FROM Справочник_лекарств WHERE Цена_лекарства BETWEEN 50 AND 100);
+DELETE FROM Справочник_лекарств WHERE Цена_лекарства BETWEEN 50 AND 100;
+SELECT * FROM Справочник_лекарств;
+SELECT * FROM Поступление_лекарств;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запроса ****необходимо ****выполнить следующие действия:**  - создайте таблицу spr_lekarstv со следующей структурой:  kod_lek (код лекарства) – ключевое поле  nazv_lek (название лекарства) - текстовое  proizv (страна-производитель) - текстовое  srok (срок годности) - дата  pokazania (показания) – текстовое  - заполните таблицу информацией в соответствии с контрольным примером:  | код лекарства | название лекарства | страна-производитель | срок годности (дата) | показания | | --- | --- | --- | --- | --- | | 25 | хиконцил | словения | 01.12.2026 | антибиотик | | 71 | тетрациклин | беларусь | 01.10.2027 | антибиотик | | 84 | но-шпа | германия | 01.09.2025 | гастрит, холецистит | | 97 | дротаверин | беларусь | 01.09.2027 | гастрит |     - выведите на экран список лекарств, отсортировав их по сроку годности по убыванию.  - измените страну-производитель лекарства «но-шпа» на францию. выведите информацию из таблицы после внесенных изменений.  - создайте хранимую процедуру с входным параметром страна-производитель для удаления информации о лекарствах по введенной стране. осуществите вызов данной процедуры. выведите информацию из таблицы после внесенных изменений. create database if not exists db14 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db14;
+create table spr_lekarstv (
+    kod_lek int primary key,
+    nazv_lek varchar(100) not null,
+    proizv varchar(100) not null,
+    srok date not null,
+    pokazania varchar(200)
+) engine=innodb default charset=utf8mb4;
+insert into spr_lekarstv values
+(25,&#x27;хиконцил&#x27;,&#x27;словения&#x27;,&#x27;2026-12-01&#x27;,&#x27;антибиотик&#x27;),(71,&#x27;тетрациклин&#x27;,&#x27;беларусь&#x27;,&#x27;2027-10-01&#x27;,&#x27;антибиотик&#x27;),
+(84,&#x27;но-шпа&#x27;,&#x27;германия&#x27;,&#x27;2025-09-01&#x27;,&#x27;гастрит, холецистит&#x27;),(97,&#x27;дротаверин&#x27;,&#x27;беларусь&#x27;,&#x27;2027-09-01&#x27;,&#x27;гастрит&#x27;);
+select * from spr_lekarstv order by srok desc;
+update spr_lekarstv set proizv = &#x27;франция&#x27; where nazv_lek = &#x27;но-шпа&#x27;;
+select * from spr_lekarstv;
+delimiter //
+create procedure deletebycountry(in p_proizv varchar(100))
+begin
+    delete from spr_lekarstv where proizv = p_proizv;
+end //
+delimiter ;
+call deletebycountry(&#x27;франция&#x27;);
+select * from spr_lekarstv;"><details><summary><b>Задание 14</b><span class="ans-n">ответ №14</span></summary>
+<div class="task"><p><strong>С помощью SQL-запроса необходимо выполнить следующие
+действия:</strong></p>
+<ul>
+<li>Создайте таблицу Spr_Lekarstv со следующей структурой:</li>
+</ul>
+<p>Kod_Lek (Код лекарства) – ключевое поле</p>
+<p>Nazv_Lek (Название лекарства) - текстовое</p>
+<p>Proizv (Страна-производитель) - текстовое</p>
+<p>Srok (Срок годности) - дата</p>
+<p>Pokazania (Показания) – текстовое</p>
+<ul>
+<li>Заполните таблицу информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Код лекарства</th>
+<th>Название лекарства</th>
+<th>Страна-производитель</th>
+<th>Срок годности (дата)</th>
+<th>Показания</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>25</td>
+<td>Хиконцил</td>
+<td>Словения</td>
+<td>01.12.2026</td>
+<td>антибиотик</td>
+</tr>
+<tr class="even">
+<td>71</td>
+<td>Тетрациклин</td>
+<td>Беларусь</td>
+<td>01.10.2027</td>
+<td>антибиотик</td>
+</tr>
+<tr class="odd">
+<td>84</td>
+<td>Но-шпа</td>
+<td>Германия</td>
+<td>01.09.2025</td>
+<td>Гастрит, холецистит</td>
+</tr>
+<tr class="even">
+<td>97</td>
+<td>Дротаверин</td>
+<td>Беларусь</td>
+<td>01.09.2027</td>
+<td>Гастрит</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>Выведите на экран список лекарств, отсортировав их по сроку
+годности по убыванию.</p></li>
+<li><p>Измените страну-производитель лекарства «Но-шпа» на Францию.
+Выведите информацию из таблицы после внесенных изменений.</p></li>
+<li><p>Создайте хранимую процедуру с входным параметром
+Страна-производитель для удаления информации о лекарствах по введенной
+стране. Осуществите вызов данной процедуры. Выведите информацию из
+таблицы после внесенных изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB14 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB14;
+CREATE TABLE Spr_Lekarstv (
+    Kod_Lek INT PRIMARY KEY,
+    Nazv_Lek VARCHAR(100) NOT NULL,
+    Proizv VARCHAR(100) NOT NULL,
+    Srok DATE NOT NULL,
+    Pokazania VARCHAR(200)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Spr_Lekarstv VALUES
+(25,&#x27;Хиконцил&#x27;,&#x27;Словения&#x27;,&#x27;2026-12-01&#x27;,&#x27;антибиотик&#x27;),(71,&#x27;Тетрациклин&#x27;,&#x27;Беларусь&#x27;,&#x27;2027-10-01&#x27;,&#x27;антибиотик&#x27;),
+(84,&#x27;Но-шпа&#x27;,&#x27;Германия&#x27;,&#x27;2025-09-01&#x27;,&#x27;Гастрит, холецистит&#x27;),(97,&#x27;Дротаверин&#x27;,&#x27;Беларусь&#x27;,&#x27;2027-09-01&#x27;,&#x27;Гастрит&#x27;);
+SELECT * FROM Spr_Lekarstv ORDER BY Srok DESC;
+UPDATE Spr_Lekarstv SET Proizv = &#x27;Франция&#x27; WHERE Nazv_Lek = &#x27;Но-шпа&#x27;;
+SELECT * FROM Spr_Lekarstv;
+DELIMITER //
+CREATE PROCEDURE DeleteByCountry(IN p_Proizv VARCHAR(100))
+BEGIN
+    DELETE FROM Spr_Lekarstv WHERE Proizv = p_Proizv;
+END //
+DELIMITER ;
+CALL DeleteByCountry(&#x27;Франция&#x27;);
+SELECT * FROM Spr_Lekarstv;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запроса ****необходимо ****выполнить следующие действия:**  - создайте бд mybase, поместив в нее таблицы (определить первичные и внешние ключи). свяжите «1 ко многим» по полю код лекарства:   «поступление лекарств»  номер накладной *  дата поступления  код лекарства  количество  «справочник лекарств»  код лекарства *  название лекарства  страна-производитель  цена лекарства  - заполните таблицы записями (как минимум по 2 записи в каждой таблице)  - создайте уникальный индекс по «название лекарства». выведите какие индексы установлены в данной таблице.  - удалите информацию из таблицы «поступление лекарств» по определенному диапазону количества. выведите информацию из таблицы после внесенных изменений. create database if not exists mybase15 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase15;
+create table справочник_лекарств (
+    код_лекарства int primary key,
+    название_лекарства varchar(100) not null,
+    страна_производитель varchar(100) not null,
+    цена_лекарства decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+create table поступление_лекарств (
+    номер_накладной int primary key,
+    дата_поступления date not null,
+    код_лекарства int not null,
+    количество int not null,
+    constraint fk_lek15 foreign key (код_лекарства) references справочник_лекарств(код_лекарства)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_лекарств values (25,&#x27;хиконцил&#x27;,&#x27;словения&#x27;,120.00),(71,&#x27;тетрациклин&#x27;,&#x27;беларусь&#x27;,80.00);
+insert into поступление_лекарств values (1,&#x27;2025-01-10&#x27;,25,100),(2,&#x27;2025-02-15&#x27;,71,200);
+create unique index idx_nazv_lek on справочник_лекарств(название_лекарства);
+show index from справочник_лекарств;
+delete from поступление_лекарств where количество between 50 and 150;
+select * from поступление_лекарств;"><details><summary><b>Задание 15</b><span class="ans-n">ответ №15</span></summary>
+<div class="task"><p><strong>С помощью SQL-запроса необходимо выполнить следующие
+действия:</strong></p>
+<ul>
+<li>Создайте БД MyBase, поместив в нее таблицы (определить первичные и
+внешние ключи). Свяжите «1 ко многим» по полю Код лекарства:</li>
+</ul>
+<p>«Поступление лекарств»</p>
+<p>Номер накладной *</p>
+<p>Дата поступления</p>
+<p>Код лекарства</p>
+<p>Количество</p>
+<p>«Справочник лекарств»</p>
+<p>Код лекарства *</p>
+<p>Название лекарства</p>
+<p>Страна-производитель</p>
+<p>Цена лекарства</p>
+<ul>
+<li><p>Заполните таблицы записями (как минимум по 2 записи в каждой
+таблице)</p></li>
+<li><p>Создайте уникальный индекс по «Название лекарства». Выведите
+какие индексы установлены в данной таблице.</p></li>
+<li><p>Удалите информацию из таблицы «Поступление лекарств» по
+определенному диапазону количества. Выведите информацию из таблицы после
+внесенных изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase15 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase15;
+CREATE TABLE Справочник_лекарств (
+    Код_лекарства INT PRIMARY KEY,
+    Название_лекарства VARCHAR(100) NOT NULL,
+    Страна_производитель VARCHAR(100) NOT NULL,
+    Цена_лекарства DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Поступление_лекарств (
+    Номер_накладной INT PRIMARY KEY,
+    Дата_поступления DATE NOT NULL,
+    Код_лекарства INT NOT NULL,
+    Количество INT NOT NULL,
+    CONSTRAINT fk_lek15 FOREIGN KEY (Код_лекарства) REFERENCES Справочник_лекарств(Код_лекарства)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_лекарств VALUES (25,&#x27;Хиконцил&#x27;,&#x27;Словения&#x27;,120.00),(71,&#x27;Тетрациклин&#x27;,&#x27;Беларусь&#x27;,80.00);
+INSERT INTO Поступление_лекарств VALUES (1,&#x27;2025-01-10&#x27;,25,100),(2,&#x27;2025-02-15&#x27;,71,200);
+CREATE UNIQUE INDEX idx_Nazv_Lek ON Справочник_лекарств(Название_лекарства);
+SHOW INDEX FROM Справочник_лекарств;
+DELETE FROM Поступление_лекарств WHERE Количество BETWEEN 50 AND 150;
+SELECT * FROM Поступление_лекарств;</code></pre></details></article>
+<article class="card" data-s="** ****с помощью sql-запроса ****необходимо ****выполнить следующие действия:**  - создайте базу данных, в ней таблицу spr_lekarstv со следующей структурой:  kod_lek (код лекарства) – целое, ключевое поле  nazv_lek (название лекарства) - текстовое  proizv (страна-производитель) - текстовое  srok (срок годности) - дата  pokazania (показания) – текстовое  - заполните таблицу информацией в соответствии с контрольным примером:  | код лекарства | название лекарства | страна-производитель | срок годности (дата) | показания | | --- | --- | --- | --- | --- | | 25 | хиконцил | словения | 01.12.2027 | антибиотик | | 71 | тетрациклин | беларусь | 01.10.2027 | антибиотик | | 84 | но-шпа | германия | 01.09.2028 | гастрит, холецистит | | 97 | дротаверин | беларусь | 01.09.2025 | гастрит |  - выведите всю информацию о лекарстве «но-шпа»  - увеличьте значение поля «код лекарства» на 10 для лекарства «хиконцил». выведите информацию из таблицы после внесенных изменений.  - удалите информацию о лекарствах, чьи значения поля «код лекарства» &gt;53. выведите информацию из таблицы после внесенных изменений. create database if not exists db16 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db16;
+create table spr_lekarstv (
+    kod_lek int primary key,
+    nazv_lek varchar(100) not null,
+    proizv varchar(100) not null,
+    srok date not null,
+    pokazania varchar(200)
+) engine=innodb default charset=utf8mb4;
+insert into spr_lekarstv values
+(25,&#x27;хиконцил&#x27;,&#x27;словения&#x27;,&#x27;2027-12-01&#x27;,&#x27;антибиотик&#x27;),(71,&#x27;тетрациклин&#x27;,&#x27;беларусь&#x27;,&#x27;2027-10-01&#x27;,&#x27;антибиотик&#x27;),
+(84,&#x27;но-шпа&#x27;,&#x27;германия&#x27;,&#x27;2028-09-01&#x27;,&#x27;гастрит, холецистит&#x27;),(97,&#x27;дротаверин&#x27;,&#x27;беларусь&#x27;,&#x27;2025-09-01&#x27;,&#x27;гастрит&#x27;);
+select * from spr_lekarstv where nazv_lek = &#x27;но-шпа&#x27;;
+update spr_lekarstv set kod_lek = kod_lek + 10 where nazv_lek = &#x27;хиконцил&#x27;;
+select * from spr_lekarstv;
+delete from spr_lekarstv where kod_lek &gt; 53;
+select * from spr_lekarstv;"><details><summary><b>Задание 16</b><span class="ans-n">ответ №16</span></summary>
+<div class="task"><p>** С помощью SQL-запроса необходимо выполнить следующие
+действия:**</p>
+<ul>
+<li>Создайте базу данных, в ней таблицу Spr_Lekarstv со следующей
+структурой:</li>
+</ul>
+<p>Kod_Lek (Код лекарства) – целое, ключевое поле</p>
+<p>Nazv_Lek (Название лекарства) - текстовое</p>
+<p>Proizv (Страна-производитель) - текстовое</p>
+<p>Srok (Срок годности) - дата</p>
+<p>Pokazania (Показания) – текстовое</p>
+<ul>
+<li>Заполните таблицу информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Код лекарства</th>
+<th>Название лекарства</th>
+<th>Страна-производитель</th>
+<th>Срок годности (дата)</th>
+<th>Показания</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>25</td>
+<td>Хиконцил</td>
+<td>Словения</td>
+<td>01.12.2027</td>
+<td>антибиотик</td>
+</tr>
+<tr class="even">
+<td>71</td>
+<td>Тетрациклин</td>
+<td>Беларусь</td>
+<td>01.10.2027</td>
+<td>антибиотик</td>
+</tr>
+<tr class="odd">
+<td>84</td>
+<td>Но-шпа</td>
+<td>Германия</td>
+<td>01.09.2028</td>
+<td>Гастрит, холецистит</td>
+</tr>
+<tr class="even">
+<td>97</td>
+<td>Дротаверин</td>
+<td>Беларусь</td>
+<td>01.09.2025</td>
+<td>Гастрит</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>Выведите всю информацию о лекарстве «Но-шпа»</p></li>
+<li><p>Увеличьте значение поля «код лекарства» на 10 для лекарства
+«Хиконцил». Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+<li><p>Удалите информацию о лекарствах, чьи значения поля «код
+лекарства» &gt;53. Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB16 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB16;
+CREATE TABLE Spr_Lekarstv (
+    Kod_Lek INT PRIMARY KEY,
+    Nazv_Lek VARCHAR(100) NOT NULL,
+    Proizv VARCHAR(100) NOT NULL,
+    Srok DATE NOT NULL,
+    Pokazania VARCHAR(200)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Spr_Lekarstv VALUES
+(25,&#x27;Хиконцил&#x27;,&#x27;Словения&#x27;,&#x27;2027-12-01&#x27;,&#x27;антибиотик&#x27;),(71,&#x27;Тетрациклин&#x27;,&#x27;Беларусь&#x27;,&#x27;2027-10-01&#x27;,&#x27;антибиотик&#x27;),
+(84,&#x27;Но-шпа&#x27;,&#x27;Германия&#x27;,&#x27;2028-09-01&#x27;,&#x27;Гастрит, холецистит&#x27;),(97,&#x27;Дротаверин&#x27;,&#x27;Беларусь&#x27;,&#x27;2025-09-01&#x27;,&#x27;Гастрит&#x27;);
+SELECT * FROM Spr_Lekarstv WHERE Nazv_Lek = &#x27;Но-шпа&#x27;;
+UPDATE Spr_Lekarstv SET Kod_Lek = Kod_Lek + 10 WHERE Nazv_Lek = &#x27;Хиконцил&#x27;;
+SELECT * FROM Spr_Lekarstv;
+DELETE FROM Spr_Lekarstv WHERE Kod_Lek &gt; 53;
+SELECT * FROM Spr_Lekarstv;</code></pre></details></article>
+<article class="card" data-s="** ****с помощью sql-запроса ****необходимо ****выполнить следующие действия:**  - создайте базу данных, в ней таблицу realiz_tovar со следующей структурой:  kod_organiz (код организации) – числовое, первичный ключ, автоинкремент  organiz (название организации) – текстовое  year (год) - числовое  month (месяц) - числовое  tovar (продукция) - текстовое  plan (план) – числовое  fakt(факт) – числовое  - заполните таблицу информацией в соответствии с контрольным примером:  | название организации | год | месяц | продукция | план (млн. руб) | факт (млн. руб) | | --- | --- | --- | --- | --- | --- | | ооо океан | 2026 | 01 | мидии | 240 | 245 | | ооо океан | 2025 | 01 | креветки | 180 | 170 | | тд белен | 2026 | 02 | кальмары | 220 | 215 |  - рассчитайте % выполнения плана по формуле:  «% выполнения плана» = «факт» / «план»*100;  результаты вычислений выведите в виде:  месяц  год   названиепродукции   план   факт    % выполнения плана  - выведите информацию о реализации продукции за 2026 год, отсортированной по убыванию названия продукции;  - добавьте в таблицу информацию следующего вида:  | название организации | год | месяц | продукция | план (млн. руб) | | --- | --- | --- | --- | --- | | тд белен | 2026 | 02 | мидии | 282 |  - выведите информацию из таблицы после внесенных изменений. create database if not exists db17 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db17;
+create table realiz_tovar (
+    kod_organiz int auto_increment primary key,
+    organiz varchar(100) not null,
+    year int not null,
+    month int not null,
+    tovar varchar(100) not null,
+    plan decimal(10,2) not null,
+    fakt decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+insert into realiz_tovar (organiz, year, month, tovar, plan, fakt) values
+(&#x27;ооо океан&#x27;,2026,1,&#x27;мидии&#x27;,240,245),(&#x27;ооо океан&#x27;,2025,1,&#x27;креветки&#x27;,180,170),(&#x27;тд белен&#x27;,2026,2,&#x27;кальмары&#x27;,220,215);
+select month as месяц, year as год, tovar as названиепродукции, plan as план, fakt as факт,
+       round(fakt / plan * 100, 2) as `% выполнения плана`
+from realiz_tovar;
+select * from realiz_tovar where year = 2026 order by tovar desc;
+insert into realiz_tovar (organiz, year, month, tovar, plan) values (&#x27;тд белен&#x27;,2026,2,&#x27;мидии&#x27;,282);
+select * from realiz_tovar;"><details><summary><b>Задание 17</b><span class="ans-n">ответ №17</span></summary>
+<div class="task"><p>** С помощью SQL-запроса необходимо выполнить следующие
+действия:**</p>
+<ul>
+<li>Создайте базу данных, в ней таблицу Realiz_Tovar со следующей
+структурой:</li>
+</ul>
+<p>Kod_Organiz (Код организации) – числовое, первичный ключ,
+автоинкремент</p>
+<p>Organiz (Название организации) – текстовое</p>
+<p>Year (Год) - числовое</p>
+<p>Month (Месяц) - числовое</p>
+<p>Tovar (Продукция) - текстовое</p>
+<p>Plan (План) – числовое</p>
+<p>Fakt(Факт) – числовое</p>
+<ul>
+<li>Заполните таблицу информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Название организации</th>
+<th>Год</th>
+<th>Месяц</th>
+<th>Продукция</th>
+<th>План (млн. руб)</th>
+<th>Факт (млн. руб)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ООО Океан</td>
+<td>2026</td>
+<td>01</td>
+<td>Мидии</td>
+<td>240</td>
+<td>245</td>
+</tr>
+<tr class="even">
+<td>ООО Океан</td>
+<td>2025</td>
+<td>01</td>
+<td>Креветки</td>
+<td>180</td>
+<td>170</td>
+</tr>
+<tr class="odd">
+<td>ТД Белен</td>
+<td>2026</td>
+<td>02</td>
+<td>Кальмары</td>
+<td>220</td>
+<td>215</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Рассчитайте % выполнения плана по формуле:</li>
+</ul>
+<p>«% Выполнения плана» = «Факт» / «План»*100;</p>
+<p>Результаты вычислений выведите в виде:</p>
+<p>Месяц Год НазваниеПродукции План Факт % Выполнения плана</p>
+<ul>
+<li><p>Выведите информацию о реализации продукции за 2026 год,
+отсортированной по убыванию названия продукции;</p></li>
+<li><p>Добавьте в таблицу информацию следующего вида:</p></li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Название организации</th>
+<th>Год</th>
+<th>Месяц</th>
+<th>Продукция</th>
+<th>План (млн. руб)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ТД Белен</td>
+<td>2026</td>
+<td>02</td>
+<td>Мидии</td>
+<td>282</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите информацию из таблицы после внесенных изменений.</li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB17 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB17;
+CREATE TABLE Realiz_Tovar (
+    Kod_Organiz INT AUTO_INCREMENT PRIMARY KEY,
+    Organiz VARCHAR(100) NOT NULL,
+    Year INT NOT NULL,
+    Month INT NOT NULL,
+    Tovar VARCHAR(100) NOT NULL,
+    Plan DECIMAL(10,2) NOT NULL,
+    Fakt DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Realiz_Tovar (Organiz, Year, Month, Tovar, Plan, Fakt) VALUES
+(&#x27;ООО Океан&#x27;,2026,1,&#x27;Мидии&#x27;,240,245),(&#x27;ООО Океан&#x27;,2025,1,&#x27;Креветки&#x27;,180,170),(&#x27;ТД Белен&#x27;,2026,2,&#x27;Кальмары&#x27;,220,215);
+SELECT Month AS Месяц, Year AS Год, Tovar AS НазваниеПродукции, Plan AS План, Fakt AS Факт,
+       ROUND(Fakt / Plan * 100, 2) AS `% Выполнения плана`
+FROM Realiz_Tovar;
+SELECT * FROM Realiz_Tovar WHERE Year = 2026 ORDER BY Tovar DESC;
+INSERT INTO Realiz_Tovar (Organiz, Year, Month, Tovar, Plan) VALUES (&#x27;ТД Белен&#x27;,2026,2,&#x27;Мидии&#x27;,282);
+SELECT * FROM Realiz_Tovar;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запроса ****необходимо ****выполнить следующие действия:**  - создайте базу данных, в ней таблицу realiz_tovar со следующей структурой:  kod_organiz (код организации) – числовое, первичный ключ, автоинкремент  organiz (название организации) – текстовое  year (год) - числовое  month (месяц) - числовое  tovar (продукция) - текстовое  plan (план) – числовое  fakt(факт) – числовое  - заполните таблицу информацией в соответствии с контрольным примером:  | название организации | год | месяц | продукция | план (млн. руб) | факт (млн. руб) | | --- | --- | --- | --- | --- | --- | | ооо океан | 2026 | 01 | мидии | 240 | 245 | | ооо океан | 2025 | 01 | креветки | 180 | 170 | | тд белен | 2026 | 02 | кальмары | 220 | 215 |  - сформируйте запрос, позволяющий вывести на экран информацию о продукции, названия которой начинаются на «к».   - выведите информацию о реализации продукции за 2026 год, отсортированной по возрастанию месяца;  - увеличьте значение поля «fakt» на 20 млн.руб.  для организации «тд белен». выведите информацию из таблицы после внесенных изменений. create database if not exists db18 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db18;
+create table realiz_tovar (
+    kod_organiz int auto_increment primary key,
+    organiz varchar(100) not null,
+    year int not null,
+    month int not null,
+    tovar varchar(100) not null,
+    plan decimal(10,2) not null,
+    fakt decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+insert into realiz_tovar (organiz, year, month, tovar, plan, fakt) values
+(&#x27;ооо океан&#x27;,2026,1,&#x27;мидии&#x27;,240,245),(&#x27;ооо океан&#x27;,2025,1,&#x27;креветки&#x27;,180,170),(&#x27;тд белен&#x27;,2026,2,&#x27;кальмары&#x27;,220,215);
+select * from realiz_tovar where tovar like &#x27;к%&#x27;;
+select * from realiz_tovar where year = 2026 order by month asc;
+update realiz_tovar set fakt = fakt + 20 where organiz = &#x27;тд белен&#x27;;
+select * from realiz_tovar;"><details><summary><b>Задание 18</b><span class="ans-n">ответ №18</span></summary>
+<div class="task"><p><strong>С помощью SQL-запроса необходимо выполнить следующие
+действия:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу Realiz_Tovar со следующей
+структурой:</li>
+</ul>
+<p>Kod_Organiz (Код организации) – числовое, первичный ключ,
+автоинкремент</p>
+<p>Organiz (Название организации) – текстовое</p>
+<p>Year (Год) - числовое</p>
+<p>Month (Месяц) - числовое</p>
+<p>Tovar (Продукция) - текстовое</p>
+<p>Plan (План) – числовое</p>
+<p>Fakt(Факт) – числовое</p>
+<ul>
+<li>Заполните таблицу информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Название организации</th>
+<th>Год</th>
+<th>Месяц</th>
+<th>Продукция</th>
+<th>План (млн. руб)</th>
+<th>Факт (млн. руб)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ООО Океан</td>
+<td>2026</td>
+<td>01</td>
+<td>Мидии</td>
+<td>240</td>
+<td>245</td>
+</tr>
+<tr class="even">
+<td>ООО Океан</td>
+<td>2025</td>
+<td>01</td>
+<td>Креветки</td>
+<td>180</td>
+<td>170</td>
+</tr>
+<tr class="odd">
+<td>ТД Белен</td>
+<td>2026</td>
+<td>02</td>
+<td>Кальмары</td>
+<td>220</td>
+<td>215</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>Сформируйте запрос, позволяющий вывести на экран информацию о
+продукции, названия которой начинаются на «К».</p></li>
+<li><p>Выведите информацию о реализации продукции за 2026 год,
+отсортированной по возрастанию месяца;</p></li>
+<li><p>Увеличьте значение поля «Fakt» на 20 млн.руб. для организации «ТД
+Белен». Выведите информацию из таблицы после внесенных
+изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB18 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB18;
+CREATE TABLE Realiz_Tovar (
+    Kod_Organiz INT AUTO_INCREMENT PRIMARY KEY,
+    Organiz VARCHAR(100) NOT NULL,
+    Year INT NOT NULL,
+    Month INT NOT NULL,
+    Tovar VARCHAR(100) NOT NULL,
+    Plan DECIMAL(10,2) NOT NULL,
+    Fakt DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Realiz_Tovar (Organiz, Year, Month, Tovar, Plan, Fakt) VALUES
+(&#x27;ООО Океан&#x27;,2026,1,&#x27;Мидии&#x27;,240,245),(&#x27;ООО Океан&#x27;,2025,1,&#x27;Креветки&#x27;,180,170),(&#x27;ТД Белен&#x27;,2026,2,&#x27;Кальмары&#x27;,220,215);
+SELECT * FROM Realiz_Tovar WHERE Tovar LIKE &#x27;К%&#x27;;
+SELECT * FROM Realiz_Tovar WHERE Year = 2026 ORDER BY Month ASC;
+UPDATE Realiz_Tovar SET Fakt = Fakt + 20 WHERE Organiz = &#x27;ТД Белен&#x27;;
+SELECT * FROM Realiz_Tovar;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запроса ****необходимо ****выполнить следующие действия:**  - создайте базу данных, в ней таблицу products со следующей структурой:  id (код товара) – числовое, автоинкремент, первичный ключ  productname (название) - текстовое  manufacturer (производитель) - текстовое  productcount (количество) – целое, по умолчанию значение 0  price (цена) – вещественное, обязательное для заполнения  - заполните таблицу информацией в соответствии с контрольным примером:  | название | производитель | количества | цена (тыс. руб.) | | --- | --- | --- | --- | | iphone x | apple | 3 | 3500 | | iphone 10 | apple | 2 | 2700 | | galaxy s25 | samsung | 2 | 3000 | | honor 200 pro | huawei | 4 | 1450 |  с помощью sql- запросов выполните следующие действия:  - подсчитайте количество товаров по каждому производителю  - выведите список товаров производителя «apple» и «huawei».  - выведите список товаров с ценой в диапазоне от 2000 до 3000. create database if not exists db19 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db19;
+create table products (
+    id int auto_increment primary key,
+    productname varchar(100) not null,
+    manufacturer varchar(100) not null,
+    productcount int default 0,
+    price decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+insert into products (productname, manufacturer, productcount, price) values
+(&#x27;iphone x&#x27;,&#x27;apple&#x27;,3,3500),(&#x27;iphone 10&#x27;,&#x27;apple&#x27;,2,2700),(&#x27;galaxy s25&#x27;,&#x27;samsung&#x27;,2,3000),(&#x27;honor 200 pro&#x27;,&#x27;huawei&#x27;,4,1450);
+select manufacturer, count(*) as кол_товаров from products group by manufacturer;
+select * from products where manufacturer in (&#x27;apple&#x27;,&#x27;huawei&#x27;);
+select * from products where price between 2000 and 3000;"><details><summary><b>Задание 19</b><span class="ans-n">ответ №19</span></summary>
+<div class="task"><p><strong>С помощью SQL-запроса необходимо выполнить следующие
+действия:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу Products со следующей
+структурой:</li>
+</ul>
+<p>ID (Код товара) – числовое, автоинкремент, первичный ключ</p>
+<p>ProductName (Название) - текстовое</p>
+<p>Manufacturer (Производитель) - текстовое</p>
+<p>ProductCount (Количество) – целое, по умолчанию значение 0</p>
+<p>Price (Цена) – вещественное, обязательное для заполнения</p>
+<ul>
+<li>Заполните таблицу информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Название</th>
+<th>Производитель</th>
+<th>Количества</th>
+<th>Цена (тыс. руб.)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>iPhone X</td>
+<td>Apple</td>
+<td>3</td>
+<td>3500</td>
+</tr>
+<tr class="even">
+<td>iPhone 10</td>
+<td>Apple</td>
+<td>2</td>
+<td>2700</td>
+</tr>
+<tr class="odd">
+<td>Galaxy S25</td>
+<td>Samsung</td>
+<td>2</td>
+<td>3000</td>
+</tr>
+<tr class="even">
+<td>Honor 200 Pro</td>
+<td>Huawei</td>
+<td>4</td>
+<td>1450</td>
+</tr>
+</tbody>
+</table>
+<p>С помощью SQL- запросов выполните следующие действия:</p>
+<ul>
+<li><p>подсчитайте количество товаров по каждому производителю</p></li>
+<li><p>выведите список товаров производителя «Apple» и
+«Huawei».</p></li>
+<li><p>выведите список товаров с ценой в диапазоне от 2000 до
+3000.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB19 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB19;
+CREATE TABLE Products (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    ProductName VARCHAR(100) NOT NULL,
+    Manufacturer VARCHAR(100) NOT NULL,
+    ProductCount INT DEFAULT 0,
+    Price DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Products (ProductName, Manufacturer, ProductCount, Price) VALUES
+(&#x27;iPhone X&#x27;,&#x27;Apple&#x27;,3,3500),(&#x27;iPhone 10&#x27;,&#x27;Apple&#x27;,2,2700),(&#x27;Galaxy S25&#x27;,&#x27;Samsung&#x27;,2,3000),(&#x27;Honor 200 Pro&#x27;,&#x27;Huawei&#x27;,4,1450);
+SELECT Manufacturer, COUNT(*) AS Кол_товаров FROM Products GROUP BY Manufacturer;
+SELECT * FROM Products WHERE Manufacturer IN (&#x27;Apple&#x27;,&#x27;Huawei&#x27;);
+SELECT * FROM Products WHERE Price BETWEEN 2000 AND 3000;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запроса ****необходимо ****выполнить следующие действия:**  - создайте базу данных, в ней таблицу products со следующей структурой:  id (код товара) – числовое, автоинкремент, первичный ключ  productname (название) - текстовое  manufacturer (производитель) - текстовое  productcount (количество) – целое, по умолчанию значение 0  price (цена) – вещественное, обязательное для заполнения  - заполните таблицу информацией в соответствии с контрольным примером:  | название | производитель | количества | цена (тыс.руб) | | --- | --- | --- | --- | | iphone x | apple | 3 | 3500 | | iphone 10 | apple | 2 | 2700 | | galaxy s25 | samsung | 2 | 3000 | | honor 200 pro | huawei | 4 | 1450 |  с помощью sql- запросов выполните следующие действия:  - подсчитайте стоимость товаров по формуле   «стоимость» = «количество» * «цена»  результаты вычислений выведите в виде:  «название» «производитель» «количество» «цена» «стоимость»  - выведите список товаров с количеством в диапазоне от 2 до 3. отсортируйте результат по количеству по возрастанию  - сформируйте запрос, позволяющий вывести на экран информацию о продукции, в названии которой встречается слово «iphone».  create database if not exists db20 character set utf8mb4 collate utf8mb4_unicode_ci;
+use db20;
+create table products (
+    id int auto_increment primary key,
+    productname varchar(100) not null,
+    manufacturer varchar(100) not null,
+    productcount int default 0,
+    price decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+insert into products (productname, manufacturer, productcount, price) values
+(&#x27;iphone x&#x27;,&#x27;apple&#x27;,3,3500),(&#x27;iphone 10&#x27;,&#x27;apple&#x27;,2,2700),(&#x27;galaxy s25&#x27;,&#x27;samsung&#x27;,2,3000),(&#x27;honor 200 pro&#x27;,&#x27;huawei&#x27;,4,1450);
+select productname as название, manufacturer as производитель, productcount as количество,
+       price as цена, productcount * price as стоимость
+from products;
+select * from products where productcount between 2 and 3 order by productcount asc;
+select * from products where productname like &#x27;%iphone%&#x27;;"><details><summary><b>Задание 20</b><span class="ans-n">ответ №20</span></summary>
+<div class="task"><p><strong>С помощью SQL-запроса необходимо выполнить следующие
+действия:</strong></p>
+<ul>
+<li>Создайте базу данных, в ней таблицу Products со следующей
+структурой:</li>
+</ul>
+<p>ID (Код товара) – числовое, автоинкремент, первичный ключ</p>
+<p>ProductName (Название) - текстовое</p>
+<p>Manufacturer (Производитель) - текстовое</p>
+<p>ProductCount (Количество) – целое, по умолчанию значение 0</p>
+<p>Price (Цена) – вещественное, обязательное для заполнения</p>
+<ul>
+<li>Заполните таблицу информацией в соответствии с контрольным
+примером:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Название</th>
+<th>Производитель</th>
+<th>Количества</th>
+<th>Цена (тыс.руб)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>iPhone X</td>
+<td>Apple</td>
+<td>3</td>
+<td>3500</td>
+</tr>
+<tr class="even">
+<td>iPhone 10</td>
+<td>Apple</td>
+<td>2</td>
+<td>2700</td>
+</tr>
+<tr class="odd">
+<td>Galaxy S25</td>
+<td>Samsung</td>
+<td>2</td>
+<td>3000</td>
+</tr>
+<tr class="even">
+<td>Honor 200 Pro</td>
+<td>Huawei</td>
+<td>4</td>
+<td>1450</td>
+</tr>
+</tbody>
+</table>
+<p>С помощью SQL- запросов выполните следующие действия:</p>
+<ul>
+<li>Подсчитайте стоимость товаров по формуле</li>
+</ul>
+<p>«Стоимость» = «Количество» * «Цена»</p>
+<p>Результаты вычислений выведите в виде:</p>
+<p>«Название» «Производитель» «Количество» «Цена» «Стоимость»</p>
+<ul>
+<li><p>Выведите список товаров с Количеством в диапазоне от 2 до 3.
+Отсортируйте результат по количеству по возрастанию</p></li>
+<li><p>Сформируйте запрос, позволяющий вывести на экран информацию о
+продукции, в названии которой встречается слово «iPhone».</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS DB20 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DB20;
+CREATE TABLE Products (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    ProductName VARCHAR(100) NOT NULL,
+    Manufacturer VARCHAR(100) NOT NULL,
+    ProductCount INT DEFAULT 0,
+    Price DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Products (ProductName, Manufacturer, ProductCount, Price) VALUES
+(&#x27;iPhone X&#x27;,&#x27;Apple&#x27;,3,3500),(&#x27;iPhone 10&#x27;,&#x27;Apple&#x27;,2,2700),(&#x27;Galaxy S25&#x27;,&#x27;Samsung&#x27;,2,3000),(&#x27;Honor 200 Pro&#x27;,&#x27;Huawei&#x27;,4,1450);
+SELECT ProductName AS Название, Manufacturer AS Производитель, ProductCount AS Количество,
+       Price AS Цена, ProductCount * Price AS Стоимость
+FROM Products;
+SELECT * FROM Products WHERE ProductCount BETWEEN 2 AND 3 ORDER BY ProductCount ASC;
+SELECT * FROM Products WHERE ProductName LIKE &#x27;%iPhone%&#x27;;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql созда****йте ****бд ****mybase****, помести****в**** в нее таблицы** (определите первичные и внешние ключи). названия полей, их типы определите самостоятельно. таблицы связать отношением «1 ко многим» по полю код товара:   «договора»  номер договора *  дата  код товара  количество  «справочник товаров»  код товара *  название товара  цена товара     - заполните таблицы записями (минимум 2 записи).  - создайте представление на основе этих таблиц. осуществите вызов представления. внешний вид информации, выводимой в представлении должен быть таким:  дата «название товара» «цена товара» количество «стоимость товара»  где формула для расчета стоимости: стоимость = цена * количество   - создайте запрос на удаление информации о товаре с количеством товара, меньше заданного. выведите информацию из таблицы после внесенных изменений. create database if not exists mybase21 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase21;
+create table справочник_товаров (
+    код_товара int primary key,
+    название_товара varchar(150) not null,
+    цена_товара decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+create table договора (
+    номер_договора int primary key,
+    дата date not null,
+    код_товара int not null,
+    количество int not null,
+    constraint fk_tovar21 foreign key (код_товара) references справочник_товаров(код_товара)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_товаров values (1,&#x27;гвозди&#x27;,50.00),(2,&#x27;минеральная вода&#x27;,30.00);
+insert into договора values (101,&#x27;2025-01-10&#x27;,1,100),(102,&#x27;2025-02-15&#x27;,2,200);
+create or replace view v_dogovora as
+select d.дата, t.название_товара, t.цена_товара, d.количество,
+       t.цена_товара * d.количество as `стоимость товара`
+from договора d join справочник_товаров t on d.код_товара = t.код_товара;
+select * from v_dogovora;
+delete from договора where количество &lt; 150;
+select * from договора;"><details><summary><b>Задание 21</b><span class="ans-n">ответ №21</span></summary>
+<div class="task"><p><strong>С помощью SQL создайте БД MyBase, поместив в нее
+таблицы</strong> (определите первичные и внешние ключи). Названия полей,
+их типы определите самостоятельно. Таблицы связать отношением «1 ко
+многим» по полю Код товара:</p>
+<p>«Договора»</p>
+<p>Номер договора *</p>
+<p>Дата</p>
+<p>Код товара</p>
+<p>Количество</p>
+<p>«Справочник товаров»</p>
+<p>Код товара *</p>
+<p>Название товара</p>
+<p>Цена товара</p>
+<ul>
+<li><p>Заполните таблицы записями (минимум 2 записи).</p></li>
+<li><p>Создайте представление на основе этих таблиц. Осуществите вызов
+представления. Внешний вид информации, выводимой в представлении должен
+быть таким:</p></li>
+</ul>
+<p>Дата «Название товара» «Цена товара» Количество «Стоимость
+товара»</p>
+<p>где формула для расчета стоимости: Стоимость = Цена * Количество</p>
+<ul>
+<li>Создайте запрос на удаление информации о товаре с количеством
+товара, меньше заданного. Выведите информацию из таблицы после внесенных
+изменений.</li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase21 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase21;
+CREATE TABLE Справочник_товаров (
+    Код_товара INT PRIMARY KEY,
+    Название_товара VARCHAR(150) NOT NULL,
+    Цена_товара DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Договора (
+    Номер_договора INT PRIMARY KEY,
+    Дата DATE NOT NULL,
+    Код_товара INT NOT NULL,
+    Количество INT NOT NULL,
+    CONSTRAINT fk_tovar21 FOREIGN KEY (Код_товара) REFERENCES Справочник_товаров(Код_товара)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_товаров VALUES (1,&#x27;Гвозди&#x27;,50.00),(2,&#x27;Минеральная вода&#x27;,30.00);
+INSERT INTO Договора VALUES (101,&#x27;2025-01-10&#x27;,1,100),(102,&#x27;2025-02-15&#x27;,2,200);
+CREATE OR REPLACE VIEW v_Dogovora AS
+SELECT d.Дата, t.Название_товара, t.Цена_товара, d.Количество,
+       t.Цена_товара * d.Количество AS `Стоимость товара`
+FROM Договора d JOIN Справочник_товаров t ON d.Код_товара = t.Код_товара;
+SELECT * FROM v_Dogovora;
+DELETE FROM Договора WHERE Количество &lt; 150;
+SELECT * FROM Договора;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql созда****йте**** бд ****mybase****, помести****в**** в нее таблицы** (определить первичные и внешние ключи).  названия полей, их типы определите самостоятельно исходя из хранимой информации. поле «табельный номер» в таблице «справочник работников» определите, как ключевое. поле «номер записи» в таблице «учет часов» определите, как ключевое. таблицы связать по полю «табельный номер».  - с помощью sql заполните таблицы записями в соответствии с контрольным примером.   таблица «справочник работников»  | фио | табельный номер | | --- | --- | | иванов и.и. | 277 | | петров п.р. | 278 |  таблица «учет часов»  | номер записи | табельный номер | дата | отработано часов | | --- | --- | --- | --- | | 1 | 277 | 01.09.2026 | 8 | | 2 | 278 | 01.09.2026 | 7 | | 3 | 277 | 02.09.2026 | 8 |  - создайте запрос для вывода информации по таблице «учет часов» с полем «фио».   - подсчитайте общее количество отработанных часов по каждому табельному номеру и выведите результат на экран.  create database if not exists mybase22 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase22;
+create table справочник_работников (
+    табельный_номер int primary key,
+    фио varchar(100) not null
+) engine=innodb default charset=utf8mb4;
+create table учет_часов (
+    номер_записи int primary key,
+    табельный_номер int not null,
+    дата date not null,
+    отработано_часов int not null,
+    constraint fk_rab22 foreign key (табельный_номер) references справочник_работников(табельный_номер)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_работников values (277,&#x27;иванов и.и.&#x27;),(278,&#x27;петров п.р.&#x27;);
+insert into учет_часов values (1,277,&#x27;2026-09-01&#x27;,8),(2,278,&#x27;2026-09-01&#x27;,7),(3,277,&#x27;2026-09-02&#x27;,8);
+select u.номер_записи, s.фио, u.дата, u.отработано_часов
+from учет_часов u join справочник_работников s on u.табельный_номер = s.табельный_номер;
+select s.табельный_номер, s.фио, sum(u.отработано_часов) as всего_часов
+from учет_часов u join справочник_работников s on u.табельный_номер = s.табельный_номер
+group by s.табельный_номер, s.фио;"><details><summary><b>Задание 23</b><span class="ans-n">ответ №22</span></summary>
+<div class="task"><p><strong>С помощью SQL создайте БД MyBase, поместив в нее
+таблицы</strong> (определить первичные и внешние ключи). Названия полей,
+их типы определите самостоятельно исходя из хранимой информации. Поле
+«Табельный номер» в таблице «Справочник работников» определите, как
+ключевое. Поле «Номер записи» в таблице «Учет часов» определите, как
+ключевое. Таблицы связать по полю «Табельный номер».</p>
+<ul>
+<li>С помощью SQL заполните таблицы записями в соответствии с
+контрольным примером.</li>
+</ul>
+<p>Таблица «Справочник работников»</p>
+<table>
+<thead>
+<tr class="header">
+<th>ФИО</th>
+<th>Табельный номер</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Иванов И.И.</td>
+<td>277</td>
+</tr>
+<tr class="even">
+<td>Петров П.Р.</td>
+<td>278</td>
+</tr>
+</tbody>
+</table>
+<p>Таблица «Учет часов»</p>
+<table>
+<thead>
+<tr class="header">
+<th>Номер записи</th>
+<th>Табельный номер</th>
+<th>Дата</th>
+<th>Отработано часов</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>277</td>
+<td>01.09.2026</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>278</td>
+<td>01.09.2026</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>277</td>
+<td>02.09.2026</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>Создайте запрос для вывода информации по таблице «Учет часов» с
+полем «ФИО».</p></li>
+<li><p>Подсчитайте общее количество отработанных часов по каждому
+табельному номеру и выведите результат на экран.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase22 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase22;
+CREATE TABLE Справочник_работников (
+    Табельный_номер INT PRIMARY KEY,
+    ФИО VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Учет_часов (
+    Номер_записи INT PRIMARY KEY,
+    Табельный_номер INT NOT NULL,
+    Дата DATE NOT NULL,
+    Отработано_часов INT NOT NULL,
+    CONSTRAINT fk_rab22 FOREIGN KEY (Табельный_номер) REFERENCES Справочник_работников(Табельный_номер)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_работников VALUES (277,&#x27;Иванов И.И.&#x27;),(278,&#x27;Петров П.Р.&#x27;);
+INSERT INTO Учет_часов VALUES (1,277,&#x27;2026-09-01&#x27;,8),(2,278,&#x27;2026-09-01&#x27;,7),(3,277,&#x27;2026-09-02&#x27;,8);
+SELECT u.Номер_записи, s.ФИО, u.Дата, u.Отработано_часов
+FROM Учет_часов u JOIN Справочник_работников s ON u.Табельный_номер = s.Табельный_номер;
+SELECT s.Табельный_номер, s.ФИО, SUM(u.Отработано_часов) AS Всего_часов
+FROM Учет_часов u JOIN Справочник_работников s ON u.Табельный_номер = s.Табельный_номер
+GROUP BY s.Табельный_номер, s.ФИО;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql созда****йте**** бд ****mybase****, помести****в**** в нее таблицы** (определить первичные и внешние ключи). названия полей, их типы определите самостоятельно. таблицы связаны 1 ко многим по полю код книги):   «поступление книг»  номер_накладной *  код_книги  количество_экземпляров   дата_поступления   «справочник книг»  код_книги *  название_книги  издательство  цена_одного_экземпляра  с помощью sql заполнить таблицы записями (как минимум по две в каждую таблицу)  - создайте представление на основе этих таблиц для вывода информации в виде:  название_книги  дата_поступления   издательство   цена_одного_экземпляра  количество_экземпляров стоимость_ книг  где формула для расчета стоимости:  стоимость_книг  = цена_одного_экземпляра * количество_экземпляров   - осуществите вызов данного представления.  - создайте запрос на удаление информации о поступлении книг, с заданным диапазоном номеров накладной. выведите информацию из таблицы после внесенных изменений. create database if not exists mybase23 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase23;
+create table справочник_книг (
+    код_книги int primary key,
+    название_книги varchar(150) not null,
+    издательство varchar(100) not null,
+    цена_одного_экземпляра decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+create table поступление_книг (
+    номер_накладной int primary key,
+    код_книги int not null,
+    количество_экземпляров int not null,
+    дата_поступления date not null,
+    constraint fk_kniga23 foreign key (код_книги) references справочник_книг(код_книги)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_книг values (1,&#x27;война и мир&#x27;,&#x27;эксмо&#x27;,500.00),(2,&#x27;мастер и маргарита&#x27;,&#x27;аст&#x27;,450.00);
+insert into поступление_книг values (101,1,50,&#x27;2025-01-10&#x27;),(102,2,30,&#x27;2025-02-15&#x27;);
+create or replace view v_postuplenie as
+select k.название_книги, p.дата_поступления, k.издательство, k.цена_одного_экземпляра,
+       p.количество_экземпляров, k.цена_одного_экземпляра * p.количество_экземпляров as `стоимость_книг`
+from поступление_книг p join справочник_книг k on p.код_книги = k.код_книги;
+select * from v_postuplenie;
+delete from поступление_книг where номер_накладной between 100 and 110;
+select * from поступление_книг;"><details><summary><b>Задание 24</b><span class="ans-n">ответ №23</span></summary>
+<div class="task"><p><strong>С помощью SQL создайте БД MyBase, поместив в нее
+таблицы</strong> (определить первичные и внешние ключи). Названия полей,
+их типы определите самостоятельно. Таблицы связаны 1 ко многим по полю
+Код книги):</p>
+<p>«Поступление Книг»</p>
+<p>Номер_накладной *</p>
+<p>Код_книги</p>
+<p>Количество_экземпляров</p>
+<p>Дата_поступления</p>
+<p>«Справочник Книг»</p>
+<p>Код_книги *</p>
+<p>Название_книги</p>
+<p>Издательство</p>
+<p>Цена_одного_экземпляра</p>
+<p>С помощью SQL заполнить таблицы записями (как минимум по две в каждую
+таблицу)</p>
+<ul>
+<li>Создайте представление на основе этих таблиц для вывода информации в
+виде:</li>
+</ul>
+<p>Название_книги Дата_поступления Издательство Цена_одного_экземпляра
+Количество_экземпляров Стоимость_ книг</p>
+<p>где формула для расчета стоимости:</p>
+<p>Стоимость_книг = Цена_одного_экземпляра * Количество_экземпляров</p>
+<ul>
+<li><p>Осуществите вызов данного представления.</p></li>
+<li><p>Создайте запрос на удаление информации о поступлении книг, с
+заданным диапазоном номеров накладной. Выведите информацию из таблицы
+после внесенных изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase23 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase23;
+CREATE TABLE Справочник_Книг (
+    Код_книги INT PRIMARY KEY,
+    Название_книги VARCHAR(150) NOT NULL,
+    Издательство VARCHAR(100) NOT NULL,
+    Цена_одного_экземпляра DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Поступление_Книг (
+    Номер_накладной INT PRIMARY KEY,
+    Код_книги INT NOT NULL,
+    Количество_экземпляров INT NOT NULL,
+    Дата_поступления DATE NOT NULL,
+    CONSTRAINT fk_kniga23 FOREIGN KEY (Код_книги) REFERENCES Справочник_Книг(Код_книги)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_Книг VALUES (1,&#x27;Война и мир&#x27;,&#x27;Эксмо&#x27;,500.00),(2,&#x27;Мастер и Маргарита&#x27;,&#x27;АСТ&#x27;,450.00);
+INSERT INTO Поступление_Книг VALUES (101,1,50,&#x27;2025-01-10&#x27;),(102,2,30,&#x27;2025-02-15&#x27;);
+CREATE OR REPLACE VIEW v_Postuplenie AS
+SELECT k.Название_книги, p.Дата_поступления, k.Издательство, k.Цена_одного_экземпляра,
+       p.Количество_экземпляров, k.Цена_одного_экземпляра * p.Количество_экземпляров AS `Стоимость_книг`
+FROM Поступление_Книг p JOIN Справочник_Книг k ON p.Код_книги = k.Код_книги;
+SELECT * FROM v_Postuplenie;
+DELETE FROM Поступление_Книг WHERE Номер_накладной BETWEEN 100 AND 110;
+SELECT * FROM Поступление_Книг;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql созда****йте**** бд ****mybase****, помести****в**** в нее таблицы** (определить первичные и внешние ключи). таблицы связать отношением «1 ко многим» по полю код товара:  «договора»  номер договора *  дата поступления  код товара  количество  «справочник товаров»  код_товара *  название товара  цена товара  - с помощью sql заполните таблицы записями (как минимум по две в каждую таблицу).  - создайте две хранимые процедуры (с входными параметрами) для осуществления поиска информации о поступлении по следующим полям:  - по цене товара, больше заданной;  - по «названию товара» и цене товара.  - осуществите вызов созданных процедур. create database if not exists mybase24 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase24;
+create table справочник_товаров (
+    код_товара int primary key,
+    название_товара varchar(150) not null,
+    цена_товара decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+create table договора (
+    номер_договора int primary key,
+    дата_поступления date not null,
+    код_товара int not null,
+    количество int not null,
+    constraint fk_tovar24 foreign key (код_товара) references справочник_товаров(код_товара)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_товаров values (1,&#x27;гвозди&#x27;,50.00),(2,&#x27;минеральная вода&#x27;,30.00);
+insert into договора values (101,&#x27;2025-01-10&#x27;,1,100),(102,&#x27;2025-02-15&#x27;,2,200);
+delimiter //
+create procedure gettovarybyprice(in p_цена decimal(10,2))
+begin
+    select t.название_товара, t.цена_товара, d.дата_поступления, d.количество
+    from справочник_товаров t join договора d on t.код_товара = d.код_товара
+    where t.цена_товара &gt; p_цена;
+end //
+delimiter ;
+delimiter //
+create procedure gettovarybynameprice(in p_название varchar(150), in p_цена decimal(10,2))
+begin
+    select t.название_товара, t.цена_товара, d.дата_поступления, d.количество
+    from справочник_товаров t join договора d on t.код_товара = d.код_товара
+    where t.название_товара = p_название and t.цена_товара = p_цена;
+end //
+delimiter ;
+call gettovarybyprice(40);
+call gettovarybynameprice(&#x27;гвозди&#x27;,50.00);"><details><summary><b>Задание 25</b><span class="ans-n">ответ №24</span></summary>
+<div class="task"><p><strong>С помощью SQL создайте БД MyBase, поместив в нее
+таблицы</strong> (определить первичные и внешние ключи). Таблицы связать
+отношением «1 ко многим» по полю Код товара:</p>
+<p>«Договора»</p>
+<p>Номер договора *</p>
+<p>Дата поступления</p>
+<p>Код товара</p>
+<p>Количество</p>
+<p>«Справочник товаров»</p>
+<p>Код_товара *</p>
+<p>Название товара</p>
+<p>Цена товара</p>
+<ul>
+<li><p>С помощью SQL заполните таблицы записями (как минимум по две в
+каждую таблицу).</p></li>
+<li><p>Создайте две хранимые процедуры (с входными параметрами) для
+осуществления поиска информации о поступлении по следующим
+полям:</p></li>
+<li><p>по цене товара, больше заданной;</p></li>
+<li><p>по «названию товара» и цене товара.</p></li>
+<li><p>Осуществите вызов созданных процедур.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase24 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase24;
+CREATE TABLE Справочник_товаров (
+    Код_товара INT PRIMARY KEY,
+    Название_товара VARCHAR(150) NOT NULL,
+    Цена_товара DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Договора (
+    Номер_договора INT PRIMARY KEY,
+    Дата_поступления DATE NOT NULL,
+    Код_товара INT NOT NULL,
+    Количество INT NOT NULL,
+    CONSTRAINT fk_tovar24 FOREIGN KEY (Код_товара) REFERENCES Справочник_товаров(Код_товара)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_товаров VALUES (1,&#x27;Гвозди&#x27;,50.00),(2,&#x27;Минеральная вода&#x27;,30.00);
+INSERT INTO Договора VALUES (101,&#x27;2025-01-10&#x27;,1,100),(102,&#x27;2025-02-15&#x27;,2,200);
+DELIMITER //
+CREATE PROCEDURE GetTovaryByPrice(IN p_Цена DECIMAL(10,2))
+BEGIN
+    SELECT t.Название_товара, t.Цена_товара, d.Дата_поступления, d.Количество
+    FROM Справочник_товаров t JOIN Договора d ON t.Код_товара = d.Код_товара
+    WHERE t.Цена_товара &gt; p_Цена;
+END //
+DELIMITER ;
+DELIMITER //
+CREATE PROCEDURE GetTovaryByNamePrice(IN p_Название VARCHAR(150), IN p_Цена DECIMAL(10,2))
+BEGIN
+    SELECT t.Название_товара, t.Цена_товара, d.Дата_поступления, d.Количество
+    FROM Справочник_товаров t JOIN Договора d ON t.Код_товара = d.Код_товара
+    WHERE t.Название_товара = p_Название AND t.Цена_товара = p_Цена;
+END //
+DELIMITER ;
+CALL GetTovaryByPrice(40);
+CALL GetTovaryByNamePrice(&#x27;Гвозди&#x27;,50.00);</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запросов выполнит****е**** следующие задания**  - создайте бд mybase, поместив в нее таблицы (определить первичные и внешние ключи). таблицы свяжите по полю табельный номер:  «начисления»  номер записи *  табельный номер  месяц оплаты  премия (%)  «справочник работников»  табельный номер *  фио  должность  оклад  - заполните таблицы записями (как минимум по две в каждую таблицу).  - создайте представление на основе этих таблиц для вывода информации из таблицы «начисления», поля фио из таблицы «справочник работников», также создайте вычисляемое поле для расчета «итого начислено» по формуле:  *итого начислено= оклад+ оклад*премия/100*  - осуществите вызов созданного представления.  - создайте запрос на подсчет количества записей в таблице «справочник работников». create database if not exists mybase25 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase25;
+create table справочник_работников (
+    табельный_номер int primary key,
+    фио varchar(100) not null,
+    должность varchar(100) not null,
+    оклад decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+create table начисления (
+    номер_записи int primary key,
+    табельный_номер int not null,
+    месяц_оплаты varchar(20) not null,
+    премия_процент decimal(5,2),
+    constraint fk_nach25 foreign key (табельный_номер) references справочник_работников(табельный_номер)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_работников values (277,&#x27;иванов и.и.&#x27;,&#x27;инженер&#x27;,1500.00),(278,&#x27;петров п.р.&#x27;,&#x27;бухгалтер&#x27;,1400.00);
+insert into начисления values (1,277,&#x27;январь&#x27;,10.00),(2,278,&#x27;январь&#x27;,15.00);
+create or replace view v_nachislenia as
+select s.фио, n.месяц_оплаты, n.премия_процент, s.оклад,
+       s.оклад + s.оклад * n.премия_процент / 100 as `итого начислено`
+from начисления n join справочник_работников s on n.табельный_номер = s.табельный_номер;
+select * from v_nachislenia;
+select count(*) as кол_работников from справочник_работников;"><details><summary><b>Задание 27</b><span class="ans-n">ответ №25</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов выполните следующие
+задания</strong></p>
+<ul>
+<li>Создайте БД MyBase, поместив в нее таблицы (определить первичные и
+внешние ключи). Таблицы свяжите по полю Табельный номер:</li>
+</ul>
+<p>«Начисления»</p>
+<p>Номер записи *</p>
+<p>Табельный номер</p>
+<p>Месяц оплаты</p>
+<p>Премия (%)</p>
+<p>«Справочник работников»</p>
+<p>Табельный номер *</p>
+<p>ФИО</p>
+<p>Должность</p>
+<p>Оклад</p>
+<ul>
+<li><p>Заполните таблицы записями (как минимум по две в каждую
+таблицу).</p></li>
+<li><p>Создайте представление на основе этих таблиц для вывода
+информации из таблицы «Начисления», поля ФИО из таблицы «Справочник
+работников», также создайте вычисляемое поле для расчета «Итого
+начислено» по формуле:</p></li>
+</ul>
+<p><em>Итого начислено= Оклад+ Оклад</em>Премия/100*</p>
+<ul>
+<li><p>Осуществите вызов созданного представления.</p></li>
+<li><p>Создайте запрос на подсчет количества записей в таблице
+«Справочник работников».</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase25 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase25;
+CREATE TABLE Справочник_работников (
+    Табельный_номер INT PRIMARY KEY,
+    ФИО VARCHAR(100) NOT NULL,
+    Должность VARCHAR(100) NOT NULL,
+    Оклад DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Начисления (
+    Номер_записи INT PRIMARY KEY,
+    Табельный_номер INT NOT NULL,
+    Месяц_оплаты VARCHAR(20) NOT NULL,
+    Премия_процент DECIMAL(5,2),
+    CONSTRAINT fk_nach25 FOREIGN KEY (Табельный_номер) REFERENCES Справочник_работников(Табельный_номер)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_работников VALUES (277,&#x27;Иванов И.И.&#x27;,&#x27;Инженер&#x27;,1500.00),(278,&#x27;Петров П.Р.&#x27;,&#x27;Бухгалтер&#x27;,1400.00);
+INSERT INTO Начисления VALUES (1,277,&#x27;Январь&#x27;,10.00),(2,278,&#x27;Январь&#x27;,15.00);
+CREATE OR REPLACE VIEW v_Nachislenia AS
+SELECT s.ФИО, n.Месяц_оплаты, n.Премия_процент, s.Оклад,
+       s.Оклад + s.Оклад * n.Премия_процент / 100 AS `Итого начислено`
+FROM Начисления n JOIN Справочник_работников s ON n.Табельный_номер = s.Табельный_номер;
+SELECT * FROM v_Nachislenia;
+SELECT COUNT(*) AS Кол_работников FROM Справочник_работников;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql созда****йте**** бд ****mybase****, поместит****е**** в нее таблицы **(определить первичные и внешние ключи). таблицы свяжите отношением «1 ко многим» по полю код лекарства:   «справочник лекарств»  код лекарства *  наименование лекарства  цена  страна-производитель  «наличие на складе»  номер записи *  дата инвентаризации  код лекарства  количество  поставщик  - с помощью sql заполните таблицы записями (как минимум по две в каждую таблицу).  - создайте хранимую процедуру (с входным параметром) для вывода информации по наименованию лекарства. внешний вид информации должен быть таким:  дата инвентаризации наименование лекарства   страна-производитель  цена   количество      стоимость  где формула для расчета стоимости: стоимость = цена * количество  - осуществите вызов созданной процедуры.  - добавьте в таблицу «справочник лекарств» новое поле «показания» тип – текстовое, обязательное для заполнения. выведите структуру таблицы после внесенных изменений. create database if not exists mybase26 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase26;
+create table справочник_лекарств (
+    код_лекарства int primary key,
+    наименование_лекарства varchar(150) not null,
+    цена decimal(10,2) not null,
+    страна_производитель varchar(100) not null
+) engine=innodb default charset=utf8mb4;
+create table наличие_на_складе (
+    номер_записи int primary key,
+    дата_инвентаризации date not null,
+    код_лекарства int not null,
+    количество int not null,
+    поставщик varchar(100) not null,
+    constraint fk_lek26 foreign key (код_лекарства) references справочник_лекарств(код_лекарства)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_лекарств values (25,&#x27;хиконцил&#x27;,120.00,&#x27;словения&#x27;),(84,&#x27;но-шпа&#x27;,180.00,&#x27;германия&#x27;);
+insert into наличие_на_складе values (1,&#x27;2025-01-10&#x27;,25,100,&#x27;ооо фарм&#x27;),(2,&#x27;2025-02-15&#x27;,84,200,&#x27;оао мед&#x27;);
+delimiter //
+create procedure getlekbynazv(in p_наименование varchar(150))
+begin
+    select n.дата_инвентаризации, l.наименование_лекарства, l.страна_производитель,
+           l.цена, n.количество, l.цена * n.количество as `стоимость`
+    from наличие_на_складе n join справочник_лекарств l on n.код_лекарства = l.код_лекарства
+    where l.наименование_лекарства = p_наименование;
+end //
+delimiter ;
+call getlekbynazv(&#x27;хиконцил&#x27;);
+alter table справочник_лекарств add column показания varchar(200) not null default &#x27;&#x27;;
+describe справочник_лекарств;"><details><summary><b>Задание 28</b><span class="ans-n">ответ №26</span></summary>
+<div class="task"><p>**С помощью SQL создайте БД MyBase, поместите в нее таблицы
+**(определить первичные и внешние ключи). Таблицы свяжите отношением «1
+ко многим» по полю Код лекарства:</p>
+<p>«Справочник лекарств»</p>
+<p>Код лекарства *</p>
+<p>Наименование лекарства</p>
+<p>Цена</p>
+<p>Страна-производитель</p>
+<p>«Наличие на складе»</p>
+<p>Номер записи *</p>
+<p>Дата инвентаризации</p>
+<p>Код лекарства</p>
+<p>Количество</p>
+<p>Поставщик</p>
+<ul>
+<li><p>С помощью SQL заполните таблицы записями (как минимум по две в
+каждую таблицу).</p></li>
+<li><p>Создайте хранимую процедуру (с входным параметром) для вывода
+информации по наименованию лекарства. Внешний вид информации должен быть
+таким:</p></li>
+</ul>
+<p>Дата инвентаризации Наименование лекарства Страна-производитель Цена
+Количество Стоимость</p>
+<p>где формула для расчета стоимости: Стоимость = Цена * Количество</p>
+<ul>
+<li><p>Осуществите вызов созданной процедуры.</p></li>
+<li><p>Добавьте в таблицу «Справочник лекарств» новое поле «Показания»
+тип – текстовое, обязательное для заполнения. Выведите структуру таблицы
+после внесенных изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase26 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase26;
+CREATE TABLE Справочник_лекарств (
+    Код_лекарства INT PRIMARY KEY,
+    Наименование_лекарства VARCHAR(150) NOT NULL,
+    Цена DECIMAL(10,2) NOT NULL,
+    Страна_производитель VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Наличие_на_складе (
+    Номер_записи INT PRIMARY KEY,
+    Дата_инвентаризации DATE NOT NULL,
+    Код_лекарства INT NOT NULL,
+    Количество INT NOT NULL,
+    Поставщик VARCHAR(100) NOT NULL,
+    CONSTRAINT fk_lek26 FOREIGN KEY (Код_лекарства) REFERENCES Справочник_лекарств(Код_лекарства)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_лекарств VALUES (25,&#x27;Хиконцил&#x27;,120.00,&#x27;Словения&#x27;),(84,&#x27;Но-шпа&#x27;,180.00,&#x27;Германия&#x27;);
+INSERT INTO Наличие_на_складе VALUES (1,&#x27;2025-01-10&#x27;,25,100,&#x27;ООО Фарм&#x27;),(2,&#x27;2025-02-15&#x27;,84,200,&#x27;ОАО Мед&#x27;);
+DELIMITER //
+CREATE PROCEDURE GetLekByNazv(IN p_Наименование VARCHAR(150))
+BEGIN
+    SELECT n.Дата_инвентаризации, l.Наименование_лекарства, l.Страна_производитель,
+           l.Цена, n.Количество, l.Цена * n.Количество AS `Стоимость`
+    FROM Наличие_на_складе n JOIN Справочник_лекарств l ON n.Код_лекарства = l.Код_лекарства
+    WHERE l.Наименование_лекарства = p_Наименование;
+END //
+DELIMITER ;
+CALL GetLekByNazv(&#x27;Хиконцил&#x27;);
+ALTER TABLE Справочник_лекарств ADD COLUMN Показания VARCHAR(200) NOT NULL DEFAULT &#x27;&#x27;;
+DESCRIBE Справочник_лекарств;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql созда****йте**** бд ****mybase****, поместит****е**** в нее таблицы** (определив первичные и внешние ключи). связь 1 ко многим по полю код лекарства:   «поступление лекарств»  номер накладной *  дата поступления  код лекарства  количество  «справочник лекарств»  код лекарства *  название лекарства  страна-производитель  цена лекарства  - с помощью sql заполните таблицы записями (как минимум по 2 записи в каждой таблице)  - создайте запрос для вывода информации, отсортировав по дате поступления. представьте информацию в виде:  дата_поступления      номер накладной «название_лекарства»  страна-производитель   количество «цена_лекарства»  сумма  где формула для расчета стоимости: стоимость = цена * количество   - удалите информацию из таблицы «поступление лекарств» по определенному номеру накладной. выведите информацию из таблицы после внесенных изменений. create database if not exists mybase27 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase27;
+create table справочник_лекарств (
+    код_лекарства int primary key,
+    название_лекарства varchar(150) not null,
+    страна_производитель varchar(100) not null,
+    цена_лекарства decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+create table поступление_лекарств (
+    номер_накладной int primary key,
+    дата_поступления date not null,
+    код_лекарства int not null,
+    количество int not null,
+    constraint fk_lek27 foreign key (код_лекарства) references справочник_лекарств(код_лекарства)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_лекарств values (25,&#x27;хиконцил&#x27;,&#x27;словения&#x27;,120.00),(84,&#x27;но-шпа&#x27;,&#x27;германия&#x27;,180.00);
+insert into поступление_лекарств values (1,&#x27;2025-01-10&#x27;,25,100),(2,&#x27;2025-02-15&#x27;,84,200);
+select p.дата_поступления, p.номер_накладной, l.название_лекарства, l.страна_производитель,
+       p.количество, l.цена_лекарства, l.цена_лекарства * p.количество as `сумма`
+from поступление_лекарств p join справочник_лекарств l on p.код_лекарства = l.код_лекарства
+order by p.дата_поступления;
+delete from поступление_лекарств where номер_накладной = 1;
+select * from поступление_лекарств;"><details><summary><b>Задание 30-а</b><span class="ans-n">ответ №27</span></summary>
+<div class="task"><p><strong>С помощью SQL создайте БД MyBase, поместите в нее
+таблицы</strong> (определив первичные и внешние ключи). Связь 1 ко
+многим по полю Код лекарства:</p>
+<p>«Поступление лекарств»</p>
+<p>Номер накладной *</p>
+<p>Дата поступления</p>
+<p>Код лекарства</p>
+<p>Количество</p>
+<p>«Справочник лекарств»</p>
+<p>Код лекарства *</p>
+<p>Название лекарства</p>
+<p>Страна-производитель</p>
+<p>Цена лекарства</p>
+<ul>
+<li><p>С помощью SQL заполните таблицы записями (как минимум по 2 записи
+в каждой таблице)</p></li>
+<li><p>Создайте запрос для вывода информации, отсортировав по дате
+поступления. Представьте информацию в виде:</p></li>
+</ul>
+<p>Дата_поступления Номер накладной «Название_лекарства»</p>
+<p>Страна-производитель Количество «Цена_лекарства» Сумма</p>
+<p>где формула для расчета стоимости: Стоимость = Цена * Количество</p>
+<ul>
+<li>Удалите информацию из таблицы «Поступление лекарств» по
+определенному номеру накладной. Выведите информацию из таблицы после
+внесенных изменений.</li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase27 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase27;
+CREATE TABLE Справочник_лекарств (
+    Код_лекарства INT PRIMARY KEY,
+    Название_лекарства VARCHAR(150) NOT NULL,
+    Страна_производитель VARCHAR(100) NOT NULL,
+    Цена_лекарства DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Поступление_лекарств (
+    Номер_накладной INT PRIMARY KEY,
+    Дата_поступления DATE NOT NULL,
+    Код_лекарства INT NOT NULL,
+    Количество INT NOT NULL,
+    CONSTRAINT fk_lek27 FOREIGN KEY (Код_лекарства) REFERENCES Справочник_лекарств(Код_лекарства)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_лекарств VALUES (25,&#x27;Хиконцил&#x27;,&#x27;Словения&#x27;,120.00),(84,&#x27;Но-шпа&#x27;,&#x27;Германия&#x27;,180.00);
+INSERT INTO Поступление_лекарств VALUES (1,&#x27;2025-01-10&#x27;,25,100),(2,&#x27;2025-02-15&#x27;,84,200);
+SELECT p.Дата_поступления, p.Номер_накладной, l.Название_лекарства, l.Страна_производитель,
+       p.Количество, l.Цена_лекарства, l.Цена_лекарства * p.Количество AS `Сумма`
+FROM Поступление_лекарств p JOIN Справочник_лекарств l ON p.Код_лекарства = l.Код_лекарства
+ORDER BY p.Дата_поступления;
+DELETE FROM Поступление_лекарств WHERE Номер_накладной = 1;
+SELECT * FROM Поступление_лекарств;</code></pre></details></article>
+<article class="card" data-s="**с помощью sql-запроса выполнить следующие действия:**  - создайте бд mybase, в ней создайте таблицу spr_lekarstv со следующей структурой:  kod_lek (код лекарства) – ключевое поле  nazv_lek (название лекарства) - текстовое  proizv (страна-производитель) - текстовое  srok (срок годности) - дата  pokazania (показания) – текстовое  - добавьте в таблицу информацию:  | код лекарства | название лекарства | страна-производитель | срок годности (дата) | показания | | --- | --- | --- | --- | --- | | 25 | хиконцил | словения | 01.12.2028 | антибиотик | | 84 | но-шпа | германия | 01.09.2026 | гастрит, холецистит | | 97 | дротаверин | беларусь | 01.09.2026 | гастрит |  - выведите на экран список лекарств, которые применяются при лечении гастрита в виде:  названиелекарства  страна-производитель  срокгодности	показания  - добавьте новое поле «количество», тип данных «целое». выведите структуру таблицы после внесенных изменений. create database if not exists mybase28 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase28;
+create table spr_lekarstv (
+    kod_lek int primary key,
+    nazv_lek varchar(100) not null,
+    proizv varchar(100) not null,
+    srok date not null,
+    pokazania varchar(200)
+) engine=innodb default charset=utf8mb4;
+insert into spr_lekarstv values
+(25,&#x27;хиконцил&#x27;,&#x27;словения&#x27;,&#x27;2028-12-01&#x27;,&#x27;антибиотик&#x27;),(84,&#x27;но-шпа&#x27;,&#x27;германия&#x27;,&#x27;2026-09-01&#x27;,&#x27;гастрит, холецистит&#x27;),
+(97,&#x27;дротаверин&#x27;,&#x27;беларусь&#x27;,&#x27;2026-09-01&#x27;,&#x27;гастрит&#x27;);
+select nazv_lek as названиелекарства, proizv as страна_производитель, srok as срокгодности, pokazania
+from spr_lekarstv where pokazania like &#x27;%гастрит%&#x27;;
+alter table spr_lekarstv add column количество int;
+describe spr_lekarstv;"><details><summary><b>Задание 32</b><span class="ans-n">ответ №28</span></summary>
+<div class="task"><p><strong>С помощью SQL-запроса выполнить следующие
+действия:</strong></p>
+<ul>
+<li>Создайте БД MyBase, в ней создайте таблицу Spr_Lekarstv со следующей
+структурой:</li>
+</ul>
+<p>Kod_Lek (Код лекарства) – ключевое поле</p>
+<p>Nazv_Lek (Название лекарства) - текстовое</p>
+<p>Proizv (Страна-производитель) - текстовое</p>
+<p>Srok (Срок годности) - дата</p>
+<p>Pokazania (Показания) – текстовое</p>
+<ul>
+<li>Добавьте в таблицу информацию:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Код лекарства</th>
+<th>Название лекарства</th>
+<th>Страна-производитель</th>
+<th>Срок годности (дата)</th>
+<th>Показания</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>25</td>
+<td>Хиконцил</td>
+<td>Словения</td>
+<td>01.12.2028</td>
+<td>антибиотик</td>
+</tr>
+<tr class="even">
+<td>84</td>
+<td>Но-шпа</td>
+<td>Германия</td>
+<td>01.09.2026</td>
+<td>Гастрит, холецистит</td>
+</tr>
+<tr class="odd">
+<td>97</td>
+<td>Дротаверин</td>
+<td>Беларусь</td>
+<td>01.09.2026</td>
+<td>Гастрит</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Выведите на экран список лекарств, которые применяются при лечении
+гастрита в виде:</li>
+</ul>
+<p>НазваниеЛекарства Страна-производитель СрокГодности Показания</p>
+<ul>
+<li>Добавьте новое поле «Количество», тип данных «целое». Выведите
+структуру таблицы после внесенных изменений.</li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase28 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase28;
+CREATE TABLE Spr_Lekarstv (
+    Kod_Lek INT PRIMARY KEY,
+    Nazv_Lek VARCHAR(100) NOT NULL,
+    Proizv VARCHAR(100) NOT NULL,
+    Srok DATE NOT NULL,
+    Pokazania VARCHAR(200)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Spr_Lekarstv VALUES
+(25,&#x27;Хиконцил&#x27;,&#x27;Словения&#x27;,&#x27;2028-12-01&#x27;,&#x27;антибиотик&#x27;),(84,&#x27;Но-шпа&#x27;,&#x27;Германия&#x27;,&#x27;2026-09-01&#x27;,&#x27;Гастрит, холецистит&#x27;),
+(97,&#x27;Дротаверин&#x27;,&#x27;Беларусь&#x27;,&#x27;2026-09-01&#x27;,&#x27;Гастрит&#x27;);
+SELECT Nazv_Lek AS НазваниеЛекарства, Proizv AS Страна_производитель, Srok AS СрокГодности, Pokazania
+FROM Spr_Lekarstv WHERE Pokazania LIKE &#x27;%Гастрит%&#x27;;
+ALTER TABLE Spr_Lekarstv ADD COLUMN Количество INT;
+DESCRIBE Spr_Lekarstv;</code></pre></details></article>
+<article class="card" data-s="****с помощью sql созда****йте**** бд ****mybase****.** создайте таблицы «справочник предприятий» и «товары на складе». названия полей и типы данных определите самостоятельно исходя из хранимой информации. поле «код предприятия» в таблице «справочник предприятий» определите, как ключевое. поле «код товара» в таблице «товары на складе» определите, как ключевое. таблицы свяжите по полю «код предприятия».  «справочник предприятий»  | наименование предприятия | код предприятия | | --- | --- | | ооо «мара» | 2 | | оао «нева» | 3 |  «товары на складе»  | код товара | код предприятия | название товара | единица измерения | наличие на складе | | --- | --- | --- | --- | --- | | 203 | 2 | гвозди | килограмм | да | | 301 | 3 | минеральная вода | литр | нет |  с помощью sql-запросов выполните следующие задания:  - заполните таблицы информацией в соответствии с контрольным примером.  - создайте хранимую процедуру (с входным параметром наименование предприятия) для вывода информации по определенному предприятию в виде:  наименование предприятия   название товара единица измерения  - осуществите вызов созданной процедуры.  - добавьте в таблицу «справочник предприятий» новое поле «адрес» тип – текстовое, обязательное для заполнения. выведите структуру таблицы после внесенных изменений. create database if not exists mybase29 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase29;
+create table справочник_предприятий (
+    код_предприятия int primary key,
+    наименование_предприятия varchar(150) not null
+) engine=innodb default charset=utf8mb4;
+create table товары_на_складе (
+    код_товара int primary key,
+    код_предприятия int not null,
+    название_товара varchar(150) not null,
+    единица_измерения varchar(50) not null,
+    наличие_на_складе varchar(10) not null,
+    constraint fk_pred29 foreign key (код_предприятия) references справочник_предприятий(код_предприятия)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_предприятий values (2,&#x27;ооо «мара»&#x27;),(3,&#x27;оао «нева»&#x27;);
+insert into товары_на_складе values (203,2,&#x27;гвозди&#x27;,&#x27;килограмм&#x27;,&#x27;да&#x27;),(301,3,&#x27;минеральная вода&#x27;,&#x27;литр&#x27;,&#x27;нет&#x27;);
+delimiter //
+create procedure gettovarybypredpriyatie(in p_наименование varchar(150))
+begin
+    select p.наименование_предприятия, t.название_товара, t.единица_измерения
+    from справочник_предприятий p join товары_на_складе t on p.код_предприятия = t.код_предприятия
+    where p.наименование_предприятия = p_наименование;
+end //
+delimiter ;
+call gettovarybypredpriyatie(&#x27;ооо «мара»&#x27;);
+alter table справочник_предприятий add column адрес varchar(200) not null default &#x27;&#x27;;
+describe справочник_предприятий;"><details><summary><b>Задание 29</b><span class="ans-n">ответ №29</span></summary>
+<div class="task"><p>С помощью SQL создайте БД MyBase.** Создайте таблицы «Справочник
+предприятий» и «Товары на складе». Названия полей и типы данных
+определите самостоятельно исходя из хранимой информации. Поле «Код
+предприятия» в таблице «Справочник предприятий» определите, как
+ключевое. Поле «Код товара» в таблице «Товары на складе» определите, как
+ключевое. Таблицы свяжите по полю «Код предприятия».</p>
+<p>«Справочник предприятий»</p>
+<table>
+<thead>
+<tr class="header">
+<th>Наименование предприятия</th>
+<th>Код предприятия</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ООО «Мара»</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>ОАО «Нева»</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>«Товары на складе»</p>
+<table>
+<thead>
+<tr class="header">
+<th>Код товара</th>
+<th>Код предприятия</th>
+<th>Название товара</th>
+<th>Единица измерения</th>
+<th>Наличие на складе</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>203</td>
+<td>2</td>
+<td>Гвозди</td>
+<td>килограмм</td>
+<td>Да</td>
+</tr>
+<tr class="even">
+<td>301</td>
+<td>3</td>
+<td>Минеральная вода</td>
+<td>литр</td>
+<td>нет</td>
+</tr>
+</tbody>
+</table>
+<p>С помощью SQL-запросов выполните следующие задания:</p>
+<ul>
+<li><p>Заполните таблицы информацией в соответствии с контрольным
+примером.</p></li>
+<li><p>Создайте хранимую процедуру (с входным параметром Наименование
+предприятия) для вывода информации по определенному предприятию в
+виде:</p></li>
+</ul>
+<p>Наименование предприятия Название товара Единица измерения</p>
+<ul>
+<li><p>Осуществите вызов созданной процедуры.</p></li>
+<li><p>Добавьте в таблицу «Справочник предприятий» новое поле «Адрес»
+тип – текстовое, обязательное для заполнения. Выведите структуру таблицы
+после внесенных изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase29 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase29;
+CREATE TABLE Справочник_предприятий (
+    Код_предприятия INT PRIMARY KEY,
+    Наименование_предприятия VARCHAR(150) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Товары_на_складе (
+    Код_товара INT PRIMARY KEY,
+    Код_предприятия INT NOT NULL,
+    Название_товара VARCHAR(150) NOT NULL,
+    Единица_измерения VARCHAR(50) NOT NULL,
+    Наличие_на_складе VARCHAR(10) NOT NULL,
+    CONSTRAINT fk_pred29 FOREIGN KEY (Код_предприятия) REFERENCES Справочник_предприятий(Код_предприятия)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_предприятий VALUES (2,&#x27;ООО «Мара»&#x27;),(3,&#x27;ОАО «Нева»&#x27;);
+INSERT INTO Товары_на_складе VALUES (203,2,&#x27;Гвозди&#x27;,&#x27;килограмм&#x27;,&#x27;Да&#x27;),(301,3,&#x27;Минеральная вода&#x27;,&#x27;литр&#x27;,&#x27;нет&#x27;);
+DELIMITER //
+CREATE PROCEDURE GetTovaryByPredpriyatie(IN p_Наименование VARCHAR(150))
+BEGIN
+    SELECT p.Наименование_предприятия, t.Название_товара, t.Единица_измерения
+    FROM Справочник_предприятий p JOIN Товары_на_складе t ON p.Код_предприятия = t.Код_предприятия
+    WHERE p.Наименование_предприятия = p_Наименование;
+END //
+DELIMITER ;
+CALL GetTovaryByPredpriyatie(&#x27;ООО «Мара»&#x27;);
+ALTER TABLE Справочник_предприятий ADD COLUMN Адрес VARCHAR(200) NOT NULL DEFAULT &#x27;&#x27;;
+DESCRIBE Справочник_предприятий;</code></pre></details></article>
+<article class="card" data-s="**с помощью ****sql**** созда****йте**** бд ****mybase****, поместит****е**** в нее таблицы** (с помощью запроса на создание таблиц, определив первичные и внешние ключи). таблицы свяжите отношением «1 ко многим» по полю код товара:  «договора»  номер договора *  дата поступления  код товара  количество  «справочник товаров»  код_товара *  название товара  цена товара  - заполните таблицы записями (как минимум по две записи в каждую таблицу).  - создайте запрос для осуществления поиска информации о поступлении по следующим полям:  - по цене товара, больше заданной.  - по «названию товара» и цене товара. create database if not exists mybase30 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase30;
+create table справочник_товаров (
+    код_товара int primary key,
+    название_товара varchar(150) not null,
+    цена_товара decimal(10,2) not null
+) engine=innodb default charset=utf8mb4;
+create table договора (
+    номер_договора int primary key,
+    дата_поступления date not null,
+    код_товара int not null,
+    количество int not null,
+    constraint fk_tovar30 foreign key (код_товара) references справочник_товаров(код_товара)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_товаров values (1,&#x27;гвозди&#x27;,50.00),(2,&#x27;минеральная вода&#x27;,30.00);
+insert into договора values (101,&#x27;2025-01-10&#x27;,1,100),(102,&#x27;2025-02-15&#x27;,2,200);
+select t.название_товара, t.цена_товара, d.дата_поступления, d.количество
+from справочник_товаров t join договора d on t.код_товара = d.код_товара
+where t.цена_товара &gt; 40;
+select t.название_товара, t.цена_товара, d.дата_поступления, d.количество
+from справочник_товаров t join договора d on t.код_товара = d.код_товара
+where t.название_товара = &#x27;гвозди&#x27; and t.цена_товара = 50.00;"><details><summary><b>Задание 30-б</b><span class="ans-n">ответ №30</span></summary>
+<div class="task"><p><strong>С помощью SQL создайте БД MyBase, поместите в нее
+таблицы</strong> (с помощью запроса на создание таблиц, определив
+первичные и внешние ключи). Таблицы свяжите отношением «1 ко многим» по
+полю Код товара:</p>
+<p>«Договора»</p>
+<p>Номер договора *</p>
+<p>Дата поступления</p>
+<p>Код товара</p>
+<p>Количество</p>
+<p>«Справочник товаров»</p>
+<p>Код_товара *</p>
+<p>Название товара</p>
+<p>Цена товара</p>
+<ul>
+<li><p>Заполните таблицы записями (как минимум по две записи в каждую
+таблицу).</p></li>
+<li><p>Создайте запрос для осуществления поиска информации о поступлении
+по следующим полям:</p></li>
+<li><p>По цене товара, больше заданной.</p></li>
+<li><p>По «названию товара» и цене товара.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase30 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase30;
+CREATE TABLE Справочник_товаров (
+    Код_товара INT PRIMARY KEY,
+    Название_товара VARCHAR(150) NOT NULL,
+    Цена_товара DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Договора (
+    Номер_договора INT PRIMARY KEY,
+    Дата_поступления DATE NOT NULL,
+    Код_товара INT NOT NULL,
+    Количество INT NOT NULL,
+    CONSTRAINT fk_tovar30 FOREIGN KEY (Код_товара) REFERENCES Справочник_товаров(Код_товара)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_товаров VALUES (1,&#x27;Гвозди&#x27;,50.00),(2,&#x27;Минеральная вода&#x27;,30.00);
+INSERT INTO Договора VALUES (101,&#x27;2025-01-10&#x27;,1,100),(102,&#x27;2025-02-15&#x27;,2,200);
+SELECT t.Название_товара, t.Цена_товара, d.Дата_поступления, d.Количество
+FROM Справочник_товаров t JOIN Договора d ON t.Код_товара = d.Код_товара
+WHERE t.Цена_товара &gt; 40;
+SELECT t.Название_товара, t.Цена_товара, d.Дата_поступления, d.Количество
+FROM Справочник_товаров t JOIN Договора d ON t.Код_товара = d.Код_товара
+WHERE t.Название_товара = &#x27;Гвозди&#x27; AND t.Цена_товара = 50.00;</code></pre></details></article>
+<article class="card" data-s="**с помощью ****sql****-запросов выполнит****е**** следующие задания****:**  - создайте бд mybase, поместите в нее таблицы «справочник предприятий» и «товары на складе». названия полей и типы данных определите самостоятельно исходя из хранимой информации. поле «код предприятия» в таблице «справочник предприятий» определите, как ключевое. поле «код товара» в таблице «товары на складе» определите, как ключевое. таблицы связать по полю «код предприятия».  «справочник предприятий»  | наименование предприятия | код предприятия | | --- | --- | | ооо мара | 2 | | оао нева | 3 |  «товары на складе»  | код товара | код предприятия | название товара | единица измерения | наличие на складе | | --- | --- | --- | --- | --- | | 203 | 2 | гвозди | килограмм | да | | 301 | 3 | минеральная вода | литр | нет |  - заполните таблицы информацией в соответствии с контрольным примером.   - выведите информацию о товаре на предприятии с названием оао нева.  - измените у товара «гвозди» единицу измерения на «штуки». выведите информацию из таблицы после внесенных изменений. create database if not exists mybase31 character set utf8mb4 collate utf8mb4_unicode_ci;
+use mybase31;
+create table справочник_предприятий (
+    код_предприятия int primary key,
+    наименование_предприятия varchar(150) not null
+) engine=innodb default charset=utf8mb4;
+create table товары_на_складе (
+    код_товара int primary key,
+    код_предприятия int not null,
+    название_товара varchar(150) not null,
+    единица_измерения varchar(50) not null,
+    наличие_на_складе varchar(10) not null,
+    constraint fk_pred31 foreign key (код_предприятия) references справочник_предприятий(код_предприятия)
+) engine=innodb default charset=utf8mb4;
+insert into справочник_предприятий values (2,&#x27;ооо мара&#x27;),(3,&#x27;оао нева&#x27;);
+insert into товары_на_складе values (203,2,&#x27;гвозди&#x27;,&#x27;килограмм&#x27;,&#x27;да&#x27;),(301,3,&#x27;минеральная вода&#x27;,&#x27;литр&#x27;,&#x27;нет&#x27;);
+select t.код_товара, t.название_товара, t.единица_измерения, t.наличие_на_складе
+from товары_на_складе t join справочник_предприятий p on t.код_предприятия = p.код_предприятия
+where p.наименование_предприятия = &#x27;оао нева&#x27;;
+update товары_на_складе set единица_измерения = &#x27;штуки&#x27; where название_товара = &#x27;гвозди&#x27;;
+select * from товары_на_складе;"><details><summary><b>Задание 31</b><span class="ans-n">ответ №31</span></summary>
+<div class="task"><p><strong>С помощью SQL-запросов выполните следующие
+задания:</strong></p>
+<ul>
+<li>Создайте БД MyBase, поместите в нее таблицы «Справочник предприятий»
+и «Товары на складе». Названия полей и типы данных определите
+самостоятельно исходя из хранимой информации. Поле «Код предприятия» в
+таблице «Справочник предприятий» определите, как ключевое. Поле «Код
+товара» в таблице «Товары на складе» определите, как ключевое. Таблицы
+связать по полю «Код предприятия».</li>
+</ul>
+<p>«Справочник предприятий»</p>
+<table>
+<thead>
+<tr class="header">
+<th>Наименование предприятия</th>
+<th>Код предприятия</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ООО Мара</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>ОАО Нева</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>«Товары на складе»</p>
+<table>
+<thead>
+<tr class="header">
+<th>Код товара</th>
+<th>Код предприятия</th>
+<th>Название товара</th>
+<th>Единица измерения</th>
+<th>Наличие на складе</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>203</td>
+<td>2</td>
+<td>Гвозди</td>
+<td>килограмм</td>
+<td>Да</td>
+</tr>
+<tr class="even">
+<td>301</td>
+<td>3</td>
+<td>Минеральная вода</td>
+<td>литр</td>
+<td>нет</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>Заполните таблицы информацией в соответствии с контрольным
+примером.</p></li>
+<li><p>Выведите информацию о товаре на предприятии с названием ОАО
+Нева.</p></li>
+<li><p>Измените у товара «гвозди» единицу измерения на «штуки». Выведите
+информацию из таблицы после внесенных изменений.</p></li>
+</ul>
+</div>
+<h4>Решение (MySQL)</h4><pre><code>CREATE DATABASE IF NOT EXISTS MyBase31 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE MyBase31;
+CREATE TABLE Справочник_предприятий (
+    Код_предприятия INT PRIMARY KEY,
+    Наименование_предприятия VARCHAR(150) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE Товары_на_складе (
+    Код_товара INT PRIMARY KEY,
+    Код_предприятия INT NOT NULL,
+    Название_товара VARCHAR(150) NOT NULL,
+    Единица_измерения VARCHAR(50) NOT NULL,
+    Наличие_на_складе VARCHAR(10) NOT NULL,
+    CONSTRAINT fk_pred31 FOREIGN KEY (Код_предприятия) REFERENCES Справочник_предприятий(Код_предприятия)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO Справочник_предприятий VALUES (2,&#x27;ООО Мара&#x27;),(3,&#x27;ОАО Нева&#x27;);
+INSERT INTO Товары_на_складе VALUES (203,2,&#x27;Гвозди&#x27;,&#x27;килограмм&#x27;,&#x27;Да&#x27;),(301,3,&#x27;Минеральная вода&#x27;,&#x27;литр&#x27;,&#x27;нет&#x27;);
+SELECT t.Код_товара, t.Название_товара, t.Единица_измерения, t.Наличие_на_складе
+FROM Товары_на_складе t JOIN Справочник_предприятий p ON t.Код_предприятия = p.Код_предприятия
+WHERE p.Наименование_предприятия = &#x27;ОАО Нева&#x27;;
+UPDATE Товары_на_складе SET Единица_измерения = &#x27;штуки&#x27; WHERE Название_товара = &#x27;Гвозди&#x27;;
+SELECT * FROM Товары_на_складе;</code></pre></details></article>
+<p id="none" hidden>Ничего не найдено.</p>
+</section></main>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on');scrollTo(0,0)});
+document.querySelectorAll('pre').forEach(p=>{const c=document.createElement('button');c.className='cp';c.textContent='Копировать';c.onclick=()=>{const t=p.querySelector('code').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()});c.textContent='Готово';setTimeout(()=>c.textContent='Копировать',1200)};p.appendChild(c)});
+const cards=[...document.querySelectorAll('.card')];
+q.oninput=()=>{const v=q.value.toLowerCase().trim();let n=0;cards.forEach(c=>{const ok=!v||c.dataset.s.includes(v);c.hidden=!ok;n+=ok});none.hidden=n>0};
+ex.onclick=()=>cards.forEach(c=>c.firstElementChild.open=true);co.onclick=()=>cards.forEach(c=>c.firstElementChild.open=false);
+</script></body></html>
